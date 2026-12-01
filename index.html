@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TW Meeting Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600;700&family=Kanit:wght@400;500;600&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1215;--pan:#171b20;--pan2:#1e242b;--line:#2b333c;--ink:#e8ecf1;--mut:#9aa5b1;--live:#e5484d;--ok:#3ccf91;--acc:#4c9ffe}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:#4a5663}
+button.primary{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}
+button.on{background:#14532d;border-color:var(--ok);color:#d1fae5}
+button.danger{border-color:#5c2a2c;color:#ffb4b6}
+input,select,textarea{background:#0c0f12;border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+textarea{resize:vertical;min-height:64px}
+input[type=checkbox]{width:auto;margin:0 6px 0 0;vertical-align:middle}
+input[type=range]{padding:0;accent-color:var(--acc)}
+input[type=color]{padding:2px;height:36px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.top{height:56px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--pan)}
+.brandmark{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brandmark small{color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px rgba(229,72,77,.2)}
+.chips{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{color:#d1fae5;border-color:var(--ok);background:rgba(60,207,145,.12)}
+.actions{display:flex;gap:8px}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr) 390px;height:calc(100vh - 56px)}
+.panel{background:var(--pan);overflow:auto;padding:12px}
+.scenes{border-right:1px solid var(--line)}
+.inspector{border-left:1px solid var(--line);padding:0;display:flex;flex-direction:column;overflow:hidden}
+h3{font-size:12px;color:var(--mut);font-weight:600;margin:14px 0 8px}
+h3:first-child{margin-top:2px}
+.scene{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;padding:9px 10px}
+.scene .k{width:24px;height:24px;border-radius:6px;background:#0c0f12;display:grid;place-items:center;font-size:12px;color:var(--mut);flex:none}
+.scene .n{display:block;font-weight:600}
+.scene .d{display:block;font-size:12px;color:var(--mut)}
+.scene.live{border-color:var(--live);background:rgba(229,72,77,.14)}
+.scene.live .k{background:var(--live);color:#fff}
+.center{display:flex;flex-direction:column;padding:12px;gap:10px;overflow:auto}
+.stage{position:relative;background:#000;border-radius:10px;overflow:hidden;border:2px solid var(--line);aspect-ratio:16/9;width:100%;max-height:calc(100vh - 56px - 230px);flex:none}
+.stage canvas{width:100%;height:100%;display:block;object-fit:contain}
+.stage.out{border-color:var(--live)}
+.tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);padding:3px 8px;border-radius:4px}
+.stage.out .tag{background:var(--live)}
+.ovbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.subprev{background:#0c0f12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;min-height:84px;font-size:13px}
+.subprev div{margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subprev b{display:inline-block;width:28px;color:var(--mut)}
+.lv{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:6px;vertical-align:middle}
+.lv.on{background:var(--live);box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+.ov{padding:8px 10px;text-align:left}
+.ov b{display:block}
+.ov small{color:var(--mut)}
+.ov.on small{color:#a7f3d0}
+.imgbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ib{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left}
+.ib .th{width:40px;height:30px;flex:none;border-radius:4px;background:#0c0f12;display:grid;place-items:center;overflow:hidden}
+.ib .th img{max-width:100%;max-height:100%}
+.ib small{display:block;color:var(--mut);font-size:11px}
+.ib.on small{color:#a7f3d0}
+.ib:disabled{opacity:.45;cursor:default}
+.quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--pan2);flex:none}
+.tabs button{border:0;border-radius:0;background:none;padding:9px 9px;color:var(--mut);border-bottom:2px solid transparent;min-height:40px}
+.tabs button.act{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{display:none;padding:12px;overflow:auto;flex:1}
+.pane.act{display:block}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.nf{flex:none}
+.chk{display:block;margin:6px 0}
+.prev{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;object-fit:contain;display:block;margin:8px 0}
+.list .it{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.list .it.cur{border-color:var(--ok)}
+.it .col{display:flex;flex-direction:column;gap:4px;flex:1}
+.it .tn{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button{min-height:32px;padding:4px 9px}
+.meter{height:8px;background:#0c0f12;border-radius:4px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#f5b700 70%,var(--live))}
+.big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;line-height:1.1}
+.note{font-size:12px;color:var(--mut)}
+.kbd{display:inline-block;min-width:22px;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;font-size:12px;text-align:center}
+.help ol{padding-left:18px}
+.help li{margin-bottom:8px}
+.help table{width:100%;border-collapse:collapse;font-size:13px}
+.help td{padding:4px 2px;border-bottom:1px solid var(--line)}
+.lslot{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.lthumb{width:72px;height:72px;flex:none;border-radius:6px;background:repeating-conic-gradient(#2a3038 0 25%,#1c2127 0 50%) 0 0/16px 16px;display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--mut);text-align:center}
+.lthumb img{max-width:100%;max-height:100%}
+.lslot .col{display:flex;flex-direction:column;gap:6px;flex:1}
+.lslot label{font-size:12px;color:var(--mut)}
+.warn{border:1px solid #6b5313;background:rgba(245,183,0,.08);border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222a33;border:1px solid var(--line);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;max-width:80vw}
+#toast.show{opacity:1}
+body.clean .top,body.clean .panel,body.clean .ovbar,body.clean .imgbar,body.clean .quick{display:none}
+body.clean .stage{position:fixed;inset:0;max-height:none;border:0;border-radius:0;z-index:50;aspect-ratio:auto}
+body.clean .tag{display:none}
+@media (max-width:1300px){.grid{grid-template-columns:200px minmax(0,1fr) 340px}.ovbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brandmark"><span class="dot"></span><b>TW Meeting Studio</b><small>สำหรับ MS Teams</small></div>
+  <div class="chips">
+    <span class="chip" id="chCam">กล้อง</span>
+    <span class="chip" id="chScr">สไลด์/หน้าจอ</span>
+    <span class="chip" id="chOut">จอ Output</span>
+    <span class="chip" id="chMus">เพลง</span>
+  </div>
+  <div class="actions">
+    <button id="btnOutput" class="primary">เปิดจอ Output (O)</button>
+    <button id="btnClean">โหมดจอสะอาด (C)</button>
+  </div>
+</header>
+
+<main class="grid">
+  <aside class="panel scenes">
+    <h3>ฉาก (Scenes)</h3>
+    <div id="sceneList"></div>
+    <h3>การเปลี่ยนฉาก</h3>
+    <div class="row">
+      <select data-k="trans"><option value="fade">Fade</option><option value="cut">Cut</option></select>
+      <input type="number" min="100" max="3000" step="100" data-k="transMs" title="ระยะเวลา (มิลลิวินาที)">
+    </div>
+    <p class="note">กดตัวเลข 1 ถึง 7 เพื่อสลับฉาก</p>
+  </aside>
+
+  <section class="center">
+    <div class="stage" id="stage"><canvas id="program" width="1920" height="1080"></canvas><span class="tag" id="liveTag">PROGRAM</span></div>
+    <div class="ovbar">
+      <button class="ov" data-ov="lower"><b>ชื่อผู้พูด</b><small>Lower third (L)</small></button>
+      <button class="ov" data-ov="ticker"><b>ตัววิ่ง</b><small>Ticker (T)</small></button>
+      <button class="ov" data-ov="logo"><b>รูปซ้อนทั้งหมด</b><small>เปิด/ปิดทุกรูป (G)</small></button>
+      <button class="ov" data-ov="timer"><b>เวลามุมจอ</b><small>Timer overlay (K)</small></button>
+      <button class="ov" data-ov="sub"><b>ซับไตเติล 3 ภาษา</b><small>EN / TH / VI (U)</small></button>
+    </div>
+    <div class="imgbar" id="imgBar"></div>
+    <div class="quick">
+      <div class="card">
+        <div class="row">
+          <div><div class="note">ตัวจับเวลา <span id="qTs2"></span></div><div id="qT" class="big" style="font-size:30px;text-align:left">10:00</div></div>
+          <button id="qTs" class="nf">เริ่ม/หยุด (S)</button>
+          <button id="qTr" class="nf">รีเซ็ต (R)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="note" id="qMn">ยังไม่มีเพลง (เพิ่มในแท็บ เสียง)</div>
+        <div class="row" style="margin-top:4px">
+          <button id="qMp" class="nf">เล่น/หยุด (M)</button>
+          <button id="qMx" class="nf">ถัดไป (N)</button>
+          <input type="range" min="0" max="100" data-k="music.vol" title="ความดัง">
+        </div>
+        <div class="meter"><i id="vu2"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel inspector">
+    <nav class="tabs" id="tabs">
+      <button data-tab="src" class="act">แหล่งภาพ</button>
+      <button data-tab="txt">ข้อความ</button>
+      <button data-tab="ppl">ผู้พูด</button>
+      <button data-tab="tmr">จับเวลา</button>
+      <button data-tab="aud">เสียง</button>
+      <button data-tab="brand">แบรนด์</button>
+      <button data-tab="sub">ซับ</button>
+      <button data-tab="help">วิธีใช้</button>
+    </nav>
+
+    <div class="pane act" id="p-src">
+      <h3>กล้อง</h3>
+      <div class="f"><select id="camSel"><option value="">กล้องเริ่มต้นของเครื่อง</option></select></div>
+      <div class="row"><button id="btnCam" class="primary">เปิดกล้อง</button><button id="btnCamOff">ปิดกล้อง</button></div>
+      <div id="camBox"></div>
+      <label class="chk"><input type="checkbox" data-k="pip.mirror">กลับด้านภาพกล้อง (แบบกระจก)</label>
+      <div class="warn">ปิดกล้องใน Teams ระหว่างใช้ Studio เพราะกล้องบางรุ่นใช้ได้ทีละโปรแกรม ภาพกล้องจะไปถึงผู้เข้าร่วมผ่านจอ Output แทน</div>
+
+      <h3>สไลด์ / หน้าจอ</h3>
+      <div class="row"><button id="btnScr" class="primary">เลือกหน้าต่าง/หน้าจอ</button><button id="btnScrOff">หยุด</button></div>
+      <div id="scrBox"></div>
+      <p class="note">PowerPoint: Slide Show &gt; Set Up Slide Show &gt; เลือก "Browsed by an individual (window)" แล้วเลือกหน้าต่างสไลด์นั้น อย่าย่อ (minimize) หน้าต่าง PowerPoint</p>
+
+      <h3>กล้องมุมจอ (Picture-in-Picture)</h3>
+      <div class="row">
+        <div class="f"><label>รูปทรง</label><select data-k="pip.shape"><option value="circle">วงกลม</option><option value="round">สี่เหลี่ยมมุมมน 16:9</option></select></div>
+        <div class="f"><label>ตำแหน่ง</label><select data-k="pip.pos"><option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option><option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option></select></div>
+      </div>
+      <div class="f"><label>ขนาด (% ของความกว้างจอ)</label><input type="range" min="12" max="40" data-k="pip.size"></div>
+      <label class="chk"><input type="checkbox" data-k="pip.ring">ขอบสีแบรนด์</label>
+    </div>
+
+    <div class="pane" id="p-txt">
+      <h3>เทมเพลตด่วน</h3>
+      <div class="row"><button data-preset="training">Online Training</button><button data-preset="townhall">Town Hall</button></div>
+      <h3>หัวข้องาน</h3>
+      <div class="f"><label>ชื่องาน / หลักสูตร</label><input data-k="text.title"></div>
+      <div class="f"><label>บรรทัดรอง</label><input data-k="text.subtitle"></div>
+      <h3>ฉากเริ่ม</h3>
+      <div class="f"><label>ข้อความป้าย</label><input data-k="text.start"></div>
+      <h3>ฉากพักเบรก</h3>
+      <div class="f"><label>หัวข้อ</label><input data-k="text.breakH"></div>
+      <div class="f"><label>ข้อความใต้เวลา (ใส่ {time} เพื่อแสดงเวลาที่จะกลับมา)</label><input data-k="text.breakN"></div>
+      <h3>ฉากปิดท้าย</h3>
+      <div class="f"><label>หัวข้อ</label><input data-k="text.endH"></div>
+      <div class="f"><label>ข้อความ</label><input data-k="text.endN"></div>
+      <h3>ตัววิ่ง (Ticker)</h3>
+      <div class="f"><label>ป้ายกำกับ</label><input data-k="ticker.label"></div>
+      <div class="f"><label>ข้อความ</label><textarea data-k="ticker.text"></textarea></div>
+      <div class="f"><label>ความเร็ว</label><input type="range" min="60" max="320" data-k="ticker.speed"></div>
+    </div>
+
+    <div class="pane" id="p-ppl">
+      <h3>รายชื่อผู้พูด (Lower third)</h3>
+      <div id="pplList" class="list"></div>
+      <button id="btnAddP">+ เพิ่มชื่อ</button>
+      <div class="f" style="margin-top:12px"><label>ซ่อนอัตโนมัติหลัง (วินาที, 0 = ไม่ซ่อน)</label><input type="number" min="0" max="120" data-k="lower.auto"></div>
+      <p class="note">กด "แสดง" ที่ชื่อเพื่อขึ้นจอทันที คีย์ลัด: <span class="kbd">L</span> แสดง/ซ่อน, <span class="kbd">[</span> <span class="kbd">]</span> เลื่อนชื่อก่อนหน้า/ถัดไป</p>
+    </div>
+
+    <div class="pane" id="p-tmr">
+      <div class="big" id="tmrBig">10:00</div>
+      <div class="note" id="tmrState" style="text-align:center;margin-bottom:10px">พร้อม</div>
+      <div class="row"><button id="tStart" class="primary">เริ่ม</button><button id="tPause">หยุดชั่วคราว</button><button id="tReset">รีเซ็ต</button></div>
+      <div class="row" style="margin-top:6px"><button data-add="-60000">-1 นาที</button><button data-add="60000">+1 นาที</button><button data-add="300000">+5 นาที</button></div>
+      <h3>ตั้งค่า</h3>
+      <div class="f"><label>รูปแบบ</label><select data-k="timer.mode"><option value="dur">นับถอยหลังตามจำนวนนาที</option><option value="until">นับถอยหลังถึงเวลาที่กำหนด</option></select></div>
+      <div class="row">
+        <div class="f"><label>จำนวนนาที</label><input type="number" min="1" max="600" data-k="timer.minutes"></div>
+        <div class="f"><label>ถึงเวลา</label><input type="time" data-k="timer.until"></div>
+      </div>
+      <div class="f"><label>เมื่อหมดเวลา สลับไปฉาก</label><select data-k="timer.onZero" id="onZeroSel"></select></div>
+      <label class="chk"><input type="checkbox" data-k="timer.chime">เล่นเสียงสัญญาณเมื่อหมดเวลา</label>
+      <button id="btnChime">ทดสอบเสียงสัญญาณ (B)</button>
+      <p class="note">เวลาแสดงอัตโนมัติในฉาก "เริ่มเร็วๆ นี้" และ "พักเบรก" ส่วนฉากอื่นเปิดปุ่ม "เวลามุมจอ" (K)</p>
+    </div>
+
+    <div class="pane" id="p-aud">
+      <h3>เพลงประกอบ</h3>
+      <input type="file" id="trkIn" accept="audio/*" multiple hidden>
+      <button id="btnAddTrk" class="primary" style="width:100%">+ เพิ่มไฟล์เพลง (mp3, m4a, wav)</button>
+      <div id="trkList" class="list" style="margin-top:8px"></div>
+      <div class="row"><button id="mPlay">เล่น</button><button id="mStop">หยุด</button><button id="mNext">ถัดไป</button></div>
+      <div class="f" style="margin-top:10px"><label>ความดังเพลง</label><input type="range" min="0" max="100" data-k="music.vol"></div>
+      <div class="meter"><i id="vu"></i></div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" data-k="music.fade">เฟดเสียงเข้า/ออก</label>
+      <label class="chk"><input type="checkbox" data-k="music.auto">เล่น/หยุดเพลงอัตโนมัติตามฉาก</label>
+      <div id="musScenes" style="padding-left:20px"></div>
+      <div class="warn">ผู้เข้าร่วมจะได้ยินเพลงก็ต่อเมื่อเปิด "Include sound" ตอน Share ใน Teams และควรใช้เพลงที่มีสิทธิ์ใช้งาน (royalty-free)</div>
+      <p class="note">ไมโครโฟนยังใช้ผ่าน Teams ตามปกติ ไม่ผ่าน Studio</p>
+    </div>
+
+    <div class="pane" id="p-brand">
+      <h3>สี</h3>
+      <div class="row">
+        <div class="f"><label>สีหลัก</label><input type="color" data-k="brand.primary"></div>
+        <div class="f"><label>สีเน้น</label><input type="color" data-k="brand.accent"></div>
+        <div class="f"><label>สีพื้นเข้ม</label><input type="color" data-k="brand.dark"></div>
+      </div>
+      <div class="f"><label>ฟอนต์บนจอ</label><select data-k="brand.font"><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Noto Sans Thai</option><option>Leelawadee UI</option></select></div>
+      <div class="f"><label>ชื่อองค์กร (แสดงแทนโลโก้เมื่อยังไม่อัปโหลด)</label><input data-k="brand.org"></div>
+      <h3>โลโก้ และรูปซ้อน (4 รูป)</h3>
+      <div id="logoSlots"></div>
+      <p class="note">รูปซ้อนอยู่ชั้นหน้าสุดเสมอ สไลด์และกล้องใช้สัดส่วนจอเดิม ไม่ย่อหรือขยับตามรูป ส่วน "กลางจอ" ใช้กับรูปที่ตั้งใจให้ทับ เช่น QR Code หรือโปสเตอร์ รูป 1 เป็นโลโก้หลักที่แสดงกลางฉากกราฟิก (เริ่ม พักเบรก ปิดท้าย) ใช้ไฟล์ PNG พื้นใสจะสวยที่สุด</p>
+      <h3>ภาพพื้นหลังฉากกราฟิก</h3>
+      <input type="file" id="bgIn" accept="image/*" hidden>
+      <div class="row"><button id="btnBg">อัปโหลดภาพพื้นหลัง</button><button id="btnBgX" class="nf danger">ลบ</button></div>
+      <h3>เทมเพลตงาน</h3>
+      <input type="file" id="impIn" accept="application/json,.json" hidden>
+      <div class="row"><button id="btnExp">บันทึกเป็นไฟล์ .json</button><button id="btnImp">เปิดไฟล์ .json</button></div>
+      <button id="btnReset" class="danger" style="margin-top:8px;width:100%">คืนค่าเริ่มต้นทั้งหมด</button>
+      <p class="note">การตั้งค่าบันทึกในเบราว์เซอร์นี้อัตโนมัติ ใช้ไฟล์ .json เพื่อย้ายเครื่องหรือแยกเทมเพลตแต่ละงาน</p>
+    </div>
+
+    <div class="pane" id="p-sub">
+      <h3>ซับไตเติลสด 3 ภาษา</h3>
+      <button id="subBtn" class="primary" style="width:100%">เริ่มซับไตเติล (U)</button>
+      <div class="note" id="subStat" style="margin-top:6px"><span class="lv" id="subLv"></span>ยังไม่เริ่ม</div>
+      <div class="subprev" id="subPrev"><div><b>EN</b><span data-sp="en"></span></div><div><b>TH</b><span data-sp="th"></span></div><div><b>VI</b><span data-sp="vi"></span></div></div>
+      <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนได้ระหว่างใช้งาน)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
+      <div class="f"><label>ภาษาที่แสดงบนจอ</label>
+        <label class="chk"><input type="checkbox" data-k="sub.show.en">English</label>
+        <label class="chk"><input type="checkbox" data-k="sub.show.th">ไทย</label>
+        <label class="chk"><input type="checkbox" data-k="sub.show.vi">Tiếng Việt</label></div>
+      <div class="f"><label>ขนาดตัวอักษร</label><input type="range" min="28" max="64" data-k="sub.size"></div>
+      <div class="row">
+        <div class="f"><label>บรรทัดต่อภาษา</label><select data-k="sub.lines"><option value="1">1 บรรทัด</option><option value="2">2 บรรทัด</option></select></div>
+        <div class="f"><label>ซ่อนเมื่อเงียบ (วินาที)</label><input type="number" min="2" max="30" data-k="sub.hold"></div>
+      </div>
+      <div class="warn">ฟังจากไมโครโฟนหลักของเครื่องนี้เท่านั้น จึงทำซับให้ผู้พูดที่อยู่หน้าเครื่องนี้ ไม่ได้ฟังเสียงผู้เข้าร่วมคนอื่นใน Teams</div>
+      <p class="note">ต้องใช้ Microsoft Edge 148 ขึ้นไป หรือ Chrome 138 ขึ้นไป บนคอมพิวเตอร์ และต้องต่ออินเทอร์เน็ต การแปลภาษาทำในเครื่อง (ครั้งแรกจะดาวน์โหลดโมเดลแปลภาษา) ส่วนการถอดเสียงเป็นข้อความ เบราว์เซอร์จะส่งเสียงไปประมวลผลที่บริการของผู้ผลิตเบราว์เซอร์ (Edge: Microsoft, Chrome: Google) ระบบนี้ไม่บันทึกข้อความใดๆ ไว้</p>
+    </div>
+
+    <div class="pane help" id="p-help">
+      <h3>เชื่อมเข้า Teams Meeting</h3>
+      <ol>
+        <li>เปิดไฟล์นี้ด้วย Microsoft Edge หรือ Chrome</li>
+        <li>แท็บ <b>แหล่งภาพ</b>: เปิดกล้อง และเลือกหน้าต่างสไลด์</li>
+        <li>กด <b>เปิดจอ Output</b> จะได้หน้าต่างชื่อ "TW Studio OUTPUT" (ถ้าถูกบล็อกป๊อปอัป ให้กดอนุญาตที่แถบที่อยู่) ลากไปไว้จอที่ 2 แล้ว<b>ดับเบิลคลิกหรือกด F</b> เพื่อเต็มจอ (กด F หรือ Esc อีกครั้งเพื่อออก)</li>
+        <li>ใน Teams: ปิดกล้องของ Teams แล้วกด <b>Share</b> &gt; เลือกหน้าต่าง <b>TW Studio OUTPUT</b> &gt; เปิด <b>Include sound</b> ถ้าต้องการให้ได้ยินเพลง</li>
+        <li>ควบคุมทุกอย่างจากหน้านี้ ผู้เข้าร่วมเห็นเฉพาะภาพในจอ Output</li>
+      </ol>
+      <div class="warn">วางหน้าต่าง Studio กับ Teams คนละจอหรือคนละฝั่ง และอย่าย่อ (minimize) หน้าต่าง Studio ระหว่างออกอากาศ ใช้หูฟังเพื่อกันเสียงเพลงย้อนเข้าไมค์</div>
+      <h3>ไม่มีจอที่สอง</h3>
+      <p class="note">ใช้โหมดจอสะอาด (C) แล้ว Share หน้าต่างเบราว์เซอร์นี้แทน ควบคุมด้วยคีย์ลัด กด Esc เพื่อออก</p>
+      <h3>คีย์ลัด</h3>
+      <table>
+        <tr><td><span class="kbd">1</span> ถึง <span class="kbd">7</span></td><td>สลับฉาก</td></tr>
+        <tr><td><span class="kbd">L</span></td><td>แสดง/ซ่อนชื่อผู้พูด</td></tr>
+        <tr><td><span class="kbd">[</span> <span class="kbd">]</span></td><td>ชื่อก่อนหน้า/ถัดไป</td></tr>
+        <tr><td><span class="kbd">T</span></td><td>ตัววิ่ง</td></tr>
+        <tr><td><span class="kbd">Shift</span>+<span class="kbd">1</span> ถึง <span class="kbd">4</span></td><td>เปิด/ปิดรูปซ้อนแต่ละรูป</td></tr>
+        <tr><td><span class="kbd">G</span></td><td>เปิด/ปิดรูปซ้อนทั้งหมด</td></tr>
+        <tr><td><span class="kbd">K</span></td><td>เวลามุมจอ</td></tr>
+        <tr><td><span class="kbd">U</span></td><td>เริ่ม/หยุดซับไตเติล 3 ภาษา</td></tr>
+        <tr><td><span class="kbd">S</span> / <span class="kbd">R</span></td><td>เริ่ม-หยุดเวลา / รีเซ็ต</td></tr>
+        <tr><td><span class="kbd">M</span> / <span class="kbd">N</span></td><td>เล่น-หยุดเพลง / เพลงถัดไป</td></tr>
+        <tr><td><span class="kbd">B</span></td><td>เสียงสัญญาณ</td></tr>
+        <tr><td><span class="kbd">O</span></td><td>เปิดจอ Output</td></tr>
+        <tr><td><span class="kbd">F</span> / ดับเบิลคลิก</td><td>เต็มจอ (กดที่หน้าต่าง Output)</td></tr>
+        <tr><td><span class="kbd">C</span> / <span class="kbd">Esc</span></td><td>เข้า/ออกโหมดจอสะอาด</td></tr>
+      </table>
+      <p class="note">คีย์ลัดใช้ได้ทั้งแป้นภาษาไทยและอังกฤษ</p>
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+
+<script>
+{
+const W=1920,H=1080;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SCENES=[
+  {id:'start',name:'เริ่มเร็วๆ นี้',d:'กราฟิก + นับถอยหลัง'},
+  {id:'cam',name:'กล้องเต็มจอ',d:'กล้อง'},
+  {id:'pip',name:'สไลด์ + กล้องมุมจอ',d:'สไลด์ + PiP'},
+  {id:'sbs',name:'สไลด์คู่กล้อง',d:'สไลด์ซ้าย กล้องขวา'},
+  {id:'screen',name:'สไลด์เต็มจอ',d:'สไลด์'},
+  {id:'break',name:'พักเบรก',d:'กราฟิก + นับถอยหลัง'},
+  {id:'end',name:'ปิดท้าย / ขอบคุณ',d:'กราฟิก'}
+];
+const GRAPHIC=new Set(['start','break','end']);
+const DEFAULT={
+  brand:{primary:'#0f6b3e',accent:'#f5b700',dark:'#0b1f16',font:'Prompt',org:'Thai Wah'},
+  text:{title:'Online Training',subtitle:'T&OD | Thai Wah',start:'เริ่มเร็วๆ นี้',breakH:'พักเบรก',breakN:'กลับมาพบกันเวลา {time} น.',endH:'ขอบคุณที่เข้าร่วมการอบรม',endN:'อย่าลืมทำแบบประเมินหลังการอบรม'},
+  active:'start',trans:'fade',transMs:600,
+  pip:{shape:'circle',size:22,pos:'br',mirror:true,ring:true},
+  lower:{people:[{name:'ชื่อวิทยากร',role:'ตำแหน่ง / หน่วยงาน'}],idx:0,auto:0},
+  ticker:{label:'ประกาศ',text:'ยินดีต้อนรับทุกท่าน กรุณาปิดไมโครโฟนเมื่อไม่ได้พูด และพิมพ์คำถามไว้ในแชทได้ตลอดเวลา',speed:140},
+  show:{lower:false,ticker:false,logo:true,timer:false,sub:false},
+  sub:{src:'th',show:{en:true,th:true,vi:true},size:40,lines:1,hold:6},
+  logos:[{on:true,pos:'tr',size:140},{on:false,pos:'tl',size:140},{on:false,pos:'c',size:140},{on:false,pos:'br',size:140}],
+  timer:{mode:'dur',minutes:10,until:'09:00',onZero:'',chime:true},
+  music:{vol:60,auto:true,fade:true,scenes:{start:true,cam:false,pip:false,sbs:false,screen:false,break:true,end:true}}
+};
+const PRESETS={
+  training:{text:{title:'Online Training',subtitle:'T&OD | Thai Wah',start:'เริ่มเร็วๆ นี้',breakH:'พักเบรก',breakN:'กลับมาพบกันเวลา {time} น.',endH:'ขอบคุณที่เข้าร่วมการอบรม',endN:'อย่าลืมทำแบบประเมินหลังการอบรม'},
+    ticker:{label:'ประกาศ',text:'ยินดีต้อนรับทุกท่าน กรุณาปิดไมโครโฟนเมื่อไม่ได้พูด และพิมพ์คำถามไว้ในแชทได้ตลอดเวลา'}},
+  townhall:{text:{title:'Thai Wah Town Hall',subtitle:'อัปเดตทิศทางองค์กรถึงพนักงานทุกคน',start:'Town Hall กำลังจะเริ่ม',breakH:'พักสักครู่',breakN:'กลับมาเวลา {time} น.',endH:'ขอบคุณพนักงานทุกคน',endN:'ติดตามข่าวสารองค์กรได้ทาง Intranet'},
+    ticker:{label:'Q&A',text:'ส่งคำถามถึงผู้บริหารได้ทาง Q&A ใน Teams ตลอดการประชุม'}}
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(base,add){for(const k in add){if(add[k]&&typeof add[k]==='object'&&!Array.isArray(add[k])&&base[k]&&typeof base[k]==='object')merge(base[k],add[k]);else if(k in base)base[k]=add[k];}return base;}
+const LS='twStudio.v1';
+let S=clone(DEFAULT);
+function fixLogos(src){const d=clone(DEFAULT.logos);if(Array.isArray(S.logos))S.logos.slice(0,4).forEach((l,i)=>{d[i]=Object.assign(d[i],l||{});});if(src&&src.logoPos&&!src.logos)d[0].pos=src.logoPos;S.logos=d;}
+try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);merge(S,o);fixLogos(o);}}catch(e){}
+S.show.sub=false;
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}},300);}
+
+/* ---------- helpers ---------- */
+const toastEl=$('#toast');let toastT=0;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),3200);}
+const F=(w,s)=>`${w} ${s}px "${S.brand.font}","Leelawadee UI",Tahoma,sans-serif`;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;}
+function shade(h,p){const n=parseInt(h.slice(1),16);const f=v=>Math.round(p<0?v*(1+p):v+(255-v)*p);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('');}
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
+function srcSize(s){return [s.videoWidth||s.naturalWidth||s.width||0,s.videoHeight||s.naturalHeight||s.height||0];}
+function drawCover(c,s,x,y,w,h,mirror){const [sw,sh]=srcSize(s);if(!sw||!sh)return false;const r=Math.max(w/sw,h/sh),cw=w/r,ch=h/r,sx=(sw-cw)/2,sy=(sh-ch)/2;c.save();if(mirror){c.translate(x+w,y);c.scale(-1,1);c.drawImage(s,sx,sy,cw,ch,0,0,w,h);}else c.drawImage(s,sx,sy,cw,ch,x,y,w,h);c.restore();return true;}
+function drawContain(c,s,x,y,w,h){const [sw,sh]=srcSize(s);if(!sw||!sh)return false;const r=Math.min(w/sw,h/sh),dw=sw*r,dh=sh*r;c.drawImage(s,x+(w-dw)/2,y+(h-dh)/2,dw,dh);return true;}
+const seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('th',{granularity:'word'}):null;
+function words(t){return seg?[...seg.segment(t)].map(s=>s.segment):t.split(/(\s+)/);}
+function wrap(c,text,maxW){const out=[];let line='';for(const w of words(text||'')){const test=line+w;if(c.measureText(test).width>maxW&&line.trim()){out.push(line.trim());line=w.trimStart();}else line=test;}if(line.trim())out.push(line.trim());return out;}
+function textBlock(c,text,x,y,maxW,lh,maxLines){const lines=wrap(c,text,maxW).slice(0,maxLines||3);lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return lines.length*lh;}
+function drawDigits(c,str,cx,y,size){c.font=F(700,size);const dw=c.measureText('0').width;const cw=ch=>ch===':'?dw*.5:dw;let tot=0;for(const ch of str)tot+=cw(ch);let x=cx-tot/2;const al=c.textAlign;c.textAlign='center';for(const ch of str){c.fillText(ch,x+cw(ch)/2,y);x+=cw(ch);}c.textAlign=al;}
+function placeholder(c,x,y,w,h,msg){c.save();c.fillStyle='rgba(0,0,0,.45)';rr(c,x,y,w,h,24);c.fill();c.setLineDash([18,14]);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=4;rr(c,x+2,y+2,w-4,h-4,22);c.stroke();c.setLineDash([]);c.fillStyle='rgba(255,255,255,.85)';c.font=F(600,Math.max(22,Math.min(46,w/24)));c.textAlign='center';c.textBaseline='middle';c.fillText(msg,x+w/2,y+h/2);c.restore();}
+
+/* ---------- images ---------- */
+const SLOTS=[0,1,2,3];const IMGK=['logo0','logo1','logo2','logo3','bg'];
+const imgs={},imgData={};IMGK.forEach(k=>{imgs[k]=null;imgData[k]=null;});
+function setImg(kind,data,persist){imgData[kind]=data;if(!data){imgs[kind]=null;thumb(kind);}else{const im=new Image();im.onload=()=>{imgs[kind]=im;thumb(kind);};im.src=data;}
+  if(persist){try{if(data)localStorage.setItem(LS+'.'+kind,data);else localStorage.removeItem(LS+'.'+kind);}catch(e){toast('ไฟล์ภาพใหญ่เกินกว่าจะจำไว้ในเบราว์เซอร์ ใช้ได้เฉพาะรอบนี้ (ลองลดขนาดภาพ)');}}}
+function thumb(kind){const m=/^logo(\d)$/.exec(kind);if(!m)return;const el=document.getElementById('lth'+m[1]);if(!el)return;el.innerHTML='';if(imgData[kind]){const im=document.createElement('img');im.src=imgData[kind];el.appendChild(im);syncImgBar();}else el.textContent='ยังไม่มีรูป';syncImgBar();}
+const posOpt='<option value="tl">มุมซ้ายบน</option><option value="tr">มุมขวาบน</option><option value="bl">มุมซ้ายล่าง</option><option value="br">มุมขวาล่าง</option><option value="c">กลางจอ (ภาพใหญ่)</option>';
+$('#logoSlots').innerHTML=SLOTS.map(i=>`<div class="lslot"><div class="lthumb" id="lth${i}">ยังไม่มีรูป</div><div class="col">
+  <div class="row"><b>${i===0?'รูป 1: โลโก้หลัก':'รูป '+(i+1)}</b><label class="nf"><input type="checkbox" data-k="logos.${i}.on">แสดงบนจอ</label></div>
+  <div class="row"><select data-k="logos.${i}.pos" title="มุม">${posOpt}</select><button data-lup="${i}" class="nf">อัปโหลด</button><button data-lx="${i}" class="nf danger">ลบ</button></div>
+  <label>ขนาด <input type="range" min="80" max="320" data-k="logos.${i}.size"></label>
+  <input type="file" id="lin${i}" accept="image/*" hidden></div></div>`).join('');
+try{const old=localStorage.getItem(LS+'.logo');if(old&&!localStorage.getItem(LS+'.logo0')){localStorage.setItem(LS+'.logo0',old);localStorage.removeItem(LS+'.logo');}}catch(e){}
+try{IMGK.forEach(k=>{const d=localStorage.getItem(LS+'.'+k);if(d)setImg(k,d,false);});}catch(e){}
+const hasAnyLogo=()=>SLOTS.some(i=>imgs['logo'+i]);
+function slotW(i,h){const im=imgs['logo'+i];if(im){const [w,hh]=srcSize(im);return hh?w*h/hh:0;}if(i===0&&!hasAnyLogo()){ctx.save();ctx.font=F(700,h*.5);const w=ctx.measureText(S.brand.org).width+h*.8;ctx.restore();return w;}return 0;}
+function drawSlot(c,i,x,y,h){const im=imgs['logo'+i];if(im){c.drawImage(im,x,y,slotW(i,h),h);return;}if(i!==0||hasAnyLogo())return;
+  c.save();c.font=F(700,h*.5);const w=c.measureText(S.brand.org).width+h*.8;c.fillStyle='rgba(255,255,255,.14)';rr(c,x,y,w,h,h/2);c.fill();c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(S.brand.org,x+h*.4,y+h/2+2);c.restore();}
+/* main logo (image 1): top center on scenes 1, 6, 7 */
+const LOGO_Y=60,LOGO_H=90;
+function drawMainLogo(c,y,h0){let h=h0,w=slotW(0,h);if(!w)return;if(w>W-400){h=h*(W-400)/w;y+=(h0-h)/2;w=slotW(0,h);}drawSlot(c,0,W/2-w/2,y,h);}
+/* per-image fade value */
+const IA=[0,0,0,0];
+const imgVisible=i=>!!imgs['logo'+i]&&S.show.logo&&S.logos[i].on&&!(i===0&&GRAPHIC.has(cur));
+/* corner images: several in one corner line up horizontally; occ/ext give the space they take (animated) */
+/* Space is reserved for every uploaded corner image whether it is shown or hidden,
+   so slides, camera and text never move when images are toggled. Only settings (upload, corner, size) change the layout. */
+function cornerLayout(tk){const m=40,gap=24,occ={tl:0,tr:0,bl:0,br:0},ext={tl:0,tr:0,bl:0,br:0},list=[],center=[];
+  SLOTS.forEach(i=>{if(IA[i]>0&&imgs['logo'+i]&&S.logos[i].pos==='c')center.push(i);});
+  for(const cn of ['tl','tr','bl','br']){const sl=SLOTS.filter(i=>imgs['logo'+i]&&S.logos[i].pos===cn);if(!sl.length)continue;
+    const right=cn[1]==='r',top=cn[0]==='t';let x=right?W-m:m;
+    for(const i of sl){const h=S.logos[i].size,w=slotW(i,h),y=top?m:H-m-h-72*tk;if(right)x-=w;if(IA[i]>0)list.push([i,x,y,h]);occ[cn]=Math.max(occ[cn],h);if(right)x-=gap;else x+=w+gap;}
+    ext[cn]=right?W-x:x;}
+  return {occ,ext,list,center};}
+let LO={occ:{tl:0,tr:0,bl:0,br:0},ext:{tl:0,tr:0,bl:0,br:0},list:[],center:[]};
+
+
+/* ---------- sources ---------- */
+const camV=document.createElement('video'),scrV=document.createElement('video');
+[camV,scrV].forEach(v=>{v.muted=true;v.playsInline=true;v.autoplay=true;v.className='prev';});
+$('#camBox').appendChild(camV);$('#scrBox').appendChild(scrV);
+let camStream=null,scrStream=null;
+const camOk=()=>camStream&&camV.readyState>=2;
+const scrOk=()=>scrStream&&scrV.readyState>=2;
+function stopStream(s){if(s)s.getTracks().forEach(t=>t.stop());}
+function errMsg(e){const n=e&&e.name;if(n==='NotAllowedError')return 'ไม่ได้รับอนุญาต (กดอนุญาตที่แถบที่อยู่ของเบราว์เซอร์)';if(n==='NotReadableError')return 'อุปกรณ์ถูกใช้งานโดยโปรแกรมอื่น เช่น Teams ให้ปิดกล้องใน Teams ก่อน';if(n==='NotFoundError')return 'ไม่พบอุปกรณ์';return (e&&e.message)||String(e);}
+async function listCams(){try{const ds=await navigator.mediaDevices.enumerateDevices();const sel=$('#camSel'),cur=sel.value;sel.innerHTML='<option value="">กล้องเริ่มต้นของเครื่อง</option>'+ds.filter(d=>d.kind==='videoinput').map((d,i)=>`<option value="${d.deviceId}">${(d.label||('กล้อง '+(i+1))).replace(/[<>&"]/g,'')}</option>`).join('');sel.value=cur;}catch(e){}}
+async function startCam(){if(!navigator.mediaDevices){toast('เบราว์เซอร์นี้ไม่รองรับกล้อง ใช้ Edge หรือ Chrome');return;}const id=$('#camSel').value;stopStream(camStream);camStream=null;
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{deviceId:id?{exact:id}:undefined,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false});camStream=s;camV.srcObject=s;await camV.play().catch(()=>{});s.getVideoTracks()[0].onended=()=>{camStream=null;chips();};listCams();toast('เปิดกล้องแล้ว');}
+  catch(e){toast('เปิดกล้องไม่ได้: '+errMsg(e));}chips();}
+async function startScr(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('เบราว์เซอร์นี้ไม่รองรับการจับหน้าจอ');return;}
+  try{const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30},width:{ideal:1920},height:{ideal:1080}},audio:false});stopStream(scrStream);scrStream=s;scrV.srcObject=s;await scrV.play().catch(()=>{});s.getVideoTracks()[0].onended=()=>{scrStream=null;chips();toast('หยุดจับหน้าจอแล้ว');};toast('เชื่อมสไลด์/หน้าจอแล้ว');}
+  catch(e){if(e&&e.name!=='NotAllowedError')toast('เลือกหน้าจอไม่ได้: '+errMsg(e));}chips();}
+$('#btnCam').onclick=startCam;
+$('#btnCamOff').onclick=()=>{stopStream(camStream);camStream=null;camV.srcObject=null;chips();};
+$('#camSel').onchange=()=>{if(camStream)startCam();};
+$('#btnScr').onclick=startScr;
+$('#btnScrOff').onclick=()=>{stopStream(scrStream);scrStream=null;scrV.srcObject=null;chips();};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listCams);
+listCams();
+
+/* ---------- timer ---------- */
+const TM={endAt:null,paused:null,fired:false};
+function presetMs(){if(S.timer.mode==='until'){const [hh,mm]=(S.timer.until||'09:00').split(':').map(Number);const d=new Date();d.setHours(hh||0,mm||0,0,0);if(d.getTime()<Date.now())d.setDate(d.getDate()+1);return d.getTime()-Date.now();}return Math.max(1,Number(S.timer.minutes)||1)*60000;}
+function tRemain(){if(TM.endAt)return Math.max(0,TM.endAt-Date.now());if(TM.paused!=null)return TM.paused;return presetMs();}
+function tState(){return TM.endAt?(tRemain()>0?'run':'done'):(TM.paused!=null?'pause':'idle');}
+function fmt(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60,p=v=>String(v).padStart(2,'0');return h?`${h}:${p(m)}:${p(ss)}`:`${p(m)}:${p(ss)}`;}
+function endClock(){const d=new Date(Date.now()+tRemain());return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function tStart(){if(TM.endAt)return;TM.endAt=Date.now()+(TM.paused!=null?TM.paused:presetMs());TM.paused=null;TM.fired=false;}
+function tPause(){if(TM.endAt){TM.paused=tRemain();TM.endAt=null;}}
+function tReset(){TM.endAt=null;TM.paused=null;TM.fired=false;}
+function tToggle(){if(tState()==='run')tPause();else if(tState()==='done')tReset();else tStart();}
+function tAdd(ms){if(TM.endAt){TM.endAt+=ms;if(TM.endAt>Date.now())TM.fired=false;}else if(TM.paused!=null)TM.paused=Math.max(0,TM.paused+ms);else if(S.timer.mode==='dur'){S.timer.minutes=Math.max(1,(Number(S.timer.minutes)||1)+ms/60000);syncInputs();save();}}
+function tCheck(){if(TM.endAt&&!TM.fired&&Date.now()>=TM.endAt){TM.fired=true;if(S.timer.chime)chime();if(S.timer.onZero)setScene(S.timer.onZero);toast('หมดเวลาแล้ว');}}
+$('#tStart').onclick=tStart;$('#tPause').onclick=tPause;$('#tReset').onclick=tReset;
+$('#qTs').onclick=tToggle;$('#qTr').onclick=tReset;
+$$('[data-add]').forEach(b=>b.onclick=()=>tAdd(Number(b.dataset.add)));
+$('#onZeroSel').innerHTML='<option value="">ไม่ต้องสลับ</option>'+SCENES.map((s,i)=>`<option value="${s.id}">${i+1}. ${s.name}</option>`).join('');
+
+/* ---------- audio ---------- */
+const audio=new Audio();audio.preload='auto';
+let tracks=[],ti=-1,actx=null,gainN=null,anal=null,fadeT=0,fadingOut=false;
+const vol=()=>S.music.vol/100;
+function ensureAudio(){if(!actx){const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const src=actx.createMediaElementSource(audio);gainN=actx.createGain();anal=actx.createAnalyser();anal.fftSize=1024;src.connect(gainN);gainN.connect(anal);anal.connect(actx.destination);gainN.gain.value=vol();}if(actx.state==='suspended')actx.resume();}
+function loadTrack(i){if(!tracks.length)return;ti=(i+tracks.length)%tracks.length;audio.src=tracks[ti].url;renderTracks();}
+async function mPlay(fade){if(!tracks.length){toast('ยังไม่มีเพลง เพิ่มไฟล์ในแท็บ เสียง');return;}ensureAudio();clearTimeout(fadeT);fadingOut=false;if(ti<0)loadTrack(0);
+  const g=gainN.gain,now=actx.currentTime;g.cancelScheduledValues(now);if(fade&&audio.paused){g.setValueAtTime(0,now);g.linearRampToValueAtTime(vol(),now+1.5);}else if(fade){g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(vol(),now+1);}else g.setValueAtTime(vol(),now);
+  try{await audio.play();}catch(e){toast('เล่นเพลงไม่ได้: '+e.message);}musUI();}
+function mStop(fade){if(audio.paused)return;if(!fade||!actx){audio.pause();fadingOut=false;musUI();return;}const g=gainN.gain,now=actx.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+1.5);fadingOut=true;clearTimeout(fadeT);fadeT=setTimeout(()=>{audio.pause();fadingOut=false;musUI();},1550);musUI();}
+function mToggle(){if(audio.paused||fadingOut)mPlay(S.music.fade);else mStop(S.music.fade);}
+function mNext(){if(!tracks.length)return;const was=!audio.paused;loadTrack(ti+1);if(was)mPlay(false);}
+audio.onended=()=>{loadTrack(ti+1);mPlay(false);};
+function sceneMusic(id){if(!S.music.auto||!tracks.length)return;const want=!!S.music.scenes[id];if(want&&(audio.paused||fadingOut))mPlay(S.music.fade);else if(!want&&!audio.paused&&!fadingOut)mStop(S.music.fade);}
+function chime(){try{ensureAudio();const t=actx.currentTime;[[880,0],[1318.5,.2]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.3);o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+1.4);});}catch(e){}}
+function renderTracks(){$('#trkList').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="it ${i===ti?'cur':''}"><span class="tn" data-play="${i}" title="คลิกเพื่อเล่น">${i+1}. ${t.name.replace(/[<>&"]/g,'')}</span><button data-del="${i}" class="danger">ลบ</button></div>`).join(''):'<p class="note">ยังไม่มีเพลง เพลงจะไม่ถูกจำข้ามรอบ ต้องเพิ่มใหม่ทุกครั้งที่เปิดไฟล์</p>';musUI();}
+$('#trkList').onclick=e=>{const p=e.target.dataset.play,d=e.target.dataset.del;if(p!=null){loadTrack(Number(p));mPlay(false);}if(d!=null){const i=Number(d);URL.revokeObjectURL(tracks[i].url);const playing=i===ti;tracks.splice(i,1);if(playing){audio.pause();audio.removeAttribute('src');ti=-1;}else if(i<ti)ti--;renderTracks();}};
+$('#btnAddTrk').onclick=()=>$('#trkIn').click();
+$('#trkIn').onchange=e=>{[...e.target.files].forEach(f=>tracks.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));e.target.value='';if(ti<0&&tracks.length)loadTrack(0);renderTracks();};
+$('#mPlay').onclick=()=>mPlay(S.music.fade);$('#mStop').onclick=()=>mStop(S.music.fade);$('#mNext').onclick=mNext;
+$('#qMp').onclick=mToggle;$('#qMx').onclick=mNext;
+$('#btnChime').onclick=chime;
+$('#musScenes').innerHTML=SCENES.map(s=>`<label class="chk"><input type="checkbox" data-k="music.scenes.${s.id}">${s.name}</label>`).join('');
+function musUI(){const on=!audio.paused&&!fadingOut;$('#qMn').textContent=tracks.length?((on?'กำลังเล่น: ':'พร้อมเล่น: ')+(tracks[ti]?tracks[ti].name:'')):'ยังไม่มีเพลง (เพิ่มในแท็บ เสียง)';$('#mPlay').classList.toggle('on',on);$('#qMp').classList.toggle('on',on);chips();}
+
+/* ---------- live subtitles: speech (Web Speech API) + on-device translation (Translator API) ---------- */
+const SL=['en','th','vi'],RECL={en:'en-US',th:'th-TH',vi:'vi-VN'},TAG={en:'EN',th:'TH',vi:'VI'};
+const SUB={running:false,rec:null,tr:{},text:{en:'',th:'',vi:''},seqL:{en:0,th:0,vi:0},seq:0,last:0,segStart:0,retry:0,trT:0,hearing:false};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function subStatus(m,live){const el=$('#subStat');el.innerHTML='';const d=document.createElement('span');d.className='lv'+(live?' on':'');el.appendChild(d);el.appendChild(document.createTextNode(m));}
+function subPrev(){$$('[data-sp]').forEach(e=>{e.textContent=SUB.text[e.dataset.sp]||'';});}
+async function mkTr(src,tgt){const k=src+'>'+tgt;if(SUB.tr[k])return SUB.tr[k];if(!('Translator' in self))return null;
+  try{const o={sourceLanguage:src,targetLanguage:tgt};const av=await Translator.availability(o);if(av==='unavailable')return null;
+    if(av!=='available')subStatus('กำลังดาวน์โหลดโมเดลแปล '+src.toUpperCase()+' > '+tgt.toUpperCase()+' (ครั้งแรกเท่านั้น)...');
+    const t=await Translator.create(Object.assign(o,{monitor(m){m.addEventListener('downloadprogress',e=>subStatus('ดาวน์โหลดโมเดลแปล '+src.toUpperCase()+' > '+tgt.toUpperCase()+' '+Math.round((e.loaded||0)*100)+'%'));}}));
+    SUB.tr[k]=t;return t;}catch(e){return null;}}
+async function prepTr(){const src=S.sub.src,miss=[];SUB.route={};
+  for(const l of SL){if(l===src)continue;let t=await mkTr(src,l);if(t){SUB.route[l]=[t];continue;}
+    if(src!=='en'&&l!=='en'){const a=await mkTr(src,'en'),b=await mkTr('en',l);if(a&&b){SUB.route[l]=[a,b];continue;}}miss.push(TAG[l]);}
+  return miss;}
+async function trTo(l,txt){const r=SUB.route&&SUB.route[l];if(!r)return null;let x=txt;for(const t of r)x=await t.translate(x);return x;}
+function setText(l,t,seq){if(seq<SUB.seqL[l])return;SUB.seqL[l]=seq;SUB.text[l]=t;SUB.last=Date.now();subPrev();}
+async function doTr(txt){const my=++SUB.seq;const src=S.sub.src;setText(src,txt,my);
+  await Promise.all(SL.filter(l=>l!==src).map(async l=>{try{const o=await trTo(l,txt);if(o!=null)setText(l,o,my);}catch(e){}}));}
+function onSpeech(txt,final){const src=S.sub.src;SUB.text[src]=txt;SUB.last=Date.now();subPrev();clearTimeout(SUB.trT);if(final)doTr(txt);else SUB.trT=setTimeout(()=>doTr(txt),300);}
+function recStart(){if(!SUB.running)return;const r=new SR();SUB.rec=r;r.lang=RECL[S.sub.src];r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onstart=()=>{SUB.segStart=0;subStatus('กำลังฟัง ('+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[S.sub.src]+')',true);};
+  r.onresult=e=>{SUB.retry=0;let txt='',fin=true;for(let i=SUB.segStart;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false;}txt=txt.trim();if(fin)SUB.segStart=e.results.length;if(txt)onSpeech(txt,fin);};
+  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){subStop();toast('ใช้ไมโครโฟนไม่ได้: กดอนุญาตไมโครโฟนที่แถบที่อยู่ของเบราว์เซอร์');subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');return;}
+    if(e.error==='language-not-supported'){subStop();subStatus('เบราว์เซอร์นี้ไม่รองรับการถอดเสียงภาษาที่เลือก');return;}subStatus('การเชื่อมต่อสะดุด ('+e.error+') กำลังลองใหม่...');};
+  r.onend=()=>{if(SUB.running&&SUB.rec===r){SUB.retry++;setTimeout(()=>{if(SUB.running&&SUB.rec===r)recStart();},Math.min(3000,250*SUB.retry));}};
+  try{r.start();}catch(e){}}
+async function subStart(){if(!SR){toast('เบราว์เซอร์นี้ไม่รองรับการถอดเสียง ใช้ Microsoft Edge หรือ Chrome');return;}
+  SUB.running=true;S.show.sub=true;syncOv();subUI();subStatus('กำลังขอใช้ไมโครโฟน...');
+  if(!SUB.mic){try{SUB.mic=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){subStop();subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');toast('ใช้ไมโครโฟนไม่ได้: '+errMsg(e));return;}}
+  if(!SUB.running)return;subStatus('กำลังเตรียมตัวแปลภาษา...');
+  let miss=[];if(!('Translator' in self))miss=SL.filter(l=>l!==S.sub.src).map(l=>TAG[l]);else miss=await prepTr();
+  if(!SUB.running)return;
+  if(miss.length)toast(!('Translator' in self)?'เบราว์เซอร์นี้ยังแปลภาษาในเครื่องไม่ได้ (ต้องใช้ Edge 148+ หรือ Chrome 138+) จะแสดงเฉพาะภาษาที่พูด':'แปลเป็น '+miss.join(', ')+' ไม่ได้ในเครื่องนี้');
+  recStart();}
+function subStop(){SUB.running=false;S.show.sub=false;if(SUB.mic){SUB.mic.getTracks().forEach(t=>t.stop());SUB.mic=null;}const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);syncOv();subUI();subStatus('หยุดแล้ว');}
+function subToggle(){if(SUB.running)subStop();else subStart();}
+async function subRestart(){if(!SUB.running)return;const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}SUB.text={en:'',th:'',vi:''};subPrev();subStatus('กำลังเปลี่ยนภาษา...');await prepTr();recStart();}
+function subUI(){const b=$('#subBtn');b.textContent=SUB.running?'หยุดซับไตเติล (U)':'เริ่มซับไตเติล (U)';b.classList.toggle('danger',SUB.running);b.classList.toggle('primary',!SUB.running);}
+$('#subBtn').onclick=subToggle;
+/* reserved height above the ticker so the name strap never collides with subtitles */
+function subReserve(){const n=SL.filter(l=>S.sub.show[l]).length;if(!n)return 0;const lh=Math.round(S.sub.size*1.45);return n*Number(S.sub.lines)*lh+(n-1)*6+36+24;}
+/* keep the newest words: drop words from the start until the text fits in n lines (memoized per text) */
+const tailMemo=new Map();
+function tailLines(c,text,maxW,n){const key=c.font+'|'+maxW+'|'+n+'|'+text;if(tailMemo.has(key))return tailMemo.get(key);
+  let ls=wrap(c,text,maxW);if(ls.length>n){const ws=words(text);let k=0;const lead='… ';
+    while(k<ws.length){k++;const t=lead+ws.slice(k).join('').replace(/^[\s,.;:!?]+/,'');ls=wrap(c,t,maxW);if(ls.length<=n)break;}}
+  if(tailMemo.size>200)tailMemo.clear();tailMemo.set(key,ls);return ls;}
+function drawSubs(c,tk){if(A.sub<=0||!SUB.last)return;const age=Date.now()-SUB.last,hold=Math.max(2,Number(S.sub.hold)||6)*1000;const vis=age<hold?1:Math.max(0,1-(age-hold)/700);const a=ease(A.sub)*vis;if(a<=0)return;
+  const fs=Number(S.sub.size)||40,lh=Math.round(fs*1.45),n=Number(S.sub.lines)||1,ls=SL.filter(l=>S.sub.show[l]&&SUB.text[l]);if(!ls.length)return;
+  const boxW=Math.min(1600,W-200),tagW=fs*1.9,textW=boxW-60-tagW-18;
+  const rows=ls.map(l=>{c.font=F(l===S.sub.src?600:500,fs);return {l,lines:tailLines(c,SUB.text[l],textW,n)};});
+  const nl=rows.reduce((s,r)=>s+r.lines.length,0),boxH=nl*lh+(rows.length-1)*6+36,x=(W-boxW)/2,y=H-72*tk-24-boxH;
+  c.save();c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.74)';rr(c,x,y,boxW,boxH,18);c.fill();let yy=y+18;
+  rows.forEach(r=>{const isSrc=r.l===S.sub.src;c.fillStyle=isSrc?S.brand.accent:'rgba(255,255,255,.22)';rr(c,x+30,yy+(lh-fs*1.1)/2,tagW,fs*1.1,8);c.fill();
+    c.fillStyle=isSrc?S.brand.dark:'#fff';c.font=F(700,Math.round(fs*.6));c.textAlign='center';c.textBaseline='middle';c.fillText(TAG[r.l],x+30+tagW/2,yy+lh/2+1);
+    c.fillStyle='#fff';c.font=F(isSrc?600:500,fs);c.textAlign='left';r.lines.forEach(t=>{c.fillText(t,x+30+tagW+18,yy+lh/2+2);yy+=lh;});yy+=6;});
+  c.restore();}
+
+/* ---------- canvas & scenes ---------- */
+const cv=$('#program'),ctx=cv.getContext('2d');
+const bA=document.createElement('canvas'),bB=document.createElement('canvas');[bA,bB].forEach(b=>{b.width=W;b.height=H;});
+const xA=bA.getContext('2d'),xB=bB.getContext('2d');
+let cur=DEFAULT_SCENE(),prev=null,tSw=0,lastF=0,tickX=W,lowerHideAt=0;
+function DEFAULT_SCENE(){return SCENES.some(s=>s.id===S.active)?S.active:'start';}
+const A={lower:0,ticker:0,logo:S.show.logo?1:0,timer:0,sub:0};
+
+function drawBg(c,t,plain){const B=S.brand;
+  if(imgs.bg&&!plain){drawCover(c,imgs.bg,0,0,W,H);c.fillStyle='rgba(0,0,0,.42)';c.fillRect(0,0,W,H);c.fillStyle=B.accent;c.fillRect(0,H-12,W,12);return;}
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,B.dark);g.addColorStop(1,shade(B.primary,-.35));c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(plain)return;const s=t/1000;
+  [[.18,.25,560,0],[.82,.3,620,2],[.6,.88,700,4]].forEach(([fx,fy,r,ph])=>{const x=W*fx+Math.sin(s*.25+ph)*140,y=H*fy+Math.cos(s*.2+ph)*90;const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,hexA(B.primary,.5));rg.addColorStop(1,hexA(B.primary,0));c.fillStyle=rg;c.fillRect(x-r,y-r,2*r,2*r);});
+  c.save();c.globalAlpha=.05;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let i=-H;i<W;i+=48){c.moveTo(i,H);c.lineTo(i+H,0);}c.stroke();c.restore();
+  c.fillStyle=B.accent;c.fillRect(0,H-12,W,12);}
+
+/* ---- scenes 1, 6, 7: everything stacked as one group, centered vertically, spacing measured on the real ink of each text ---- */
+function iLogo(){return slotW(0,LOGO_H)>0?{h:LOGO_H,draw:(c,top)=>drawMainLogo(c,top,LOGO_H)}:null;}
+function iText(c,size,weight,text,color,maxLines){if(!text)return null;const font=F(weight,size);c.font=font;const lines=wrap(c,text,1600).slice(0,maxLines||2);
+  const hs=lines.map(l=>{const m=c.measureText(l);return [m.actualBoundingBoxAscent,m.actualBoundingBoxDescent];});const lg=size*.28;
+  return {h:hs.reduce((s,[u,d])=>s+u+d,0)+lg*(lines.length-1),draw:(c,top)=>{c.font=font;c.fillStyle=color;c.textAlign='center';c.textBaseline='alphabetic';let y=top;lines.forEach((l,i)=>{y+=hs[i][0];c.fillText(l,W/2,y);y+=hs[i][1]+lg;});}};}
+function iDigits(c,size,color){c.font=F(700,size);const m=c.measureText('0');const u=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;
+  return {h:u+d,draw:(c,top)=>{c.fillStyle=color;drawDigits(c,fmt(tRemain()),W/2,top+u,size);}};}
+function iPill(c,text){if(!text)return null;return {h:76,draw:(c,top)=>{c.font=F(600,40);c.textAlign='center';c.textBaseline='middle';const pw=c.measureText(text).width+84;c.fillStyle=S.brand.accent;rr(c,W/2-pw/2,top,pw,76,38);c.fill();c.fillStyle=S.brand.dark;c.fillText(text,W/2,top+40);}};}
+function stack(c,rows){const it=rows.filter(r=>r[0]);let tot=0;it.forEach((r,k)=>{tot+=r[0].h+(k?r[1]:0);});let y=(H-12-tot)/2;it.forEach((r,k)=>{if(k)y+=r[1];r[0].draw(c,y);y+=r[0].h;});}
+function sStart(c,t){drawBg(c,t);
+  stack(c,[[iLogo(),0],[iPill(c,S.text.start),72],[iText(c,88,700,S.text.title,'#fff',2),56],[iText(c,44,400,S.text.subtitle,'rgba(255,255,255,.82)',1),32],[iDigits(c,190,'#fff'),88]]);}
+function sCam(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(camOk()&&drawCover(c,camV,0,0,W,H,S.pip.mirror))){drawBg(c,t,true);placeholder(c,160,140,W-320,H-280,'ยังไม่ได้เปิดกล้อง (ไปที่แท็บ แหล่งภาพ)');}}
+function sScreen(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(scrOk()&&drawContain(c,scrV,0,0,W,H))){drawBg(c,t,true);placeholder(c,120,100,W-240,H-200,'ยังไม่ได้เลือกสไลด์/หน้าจอ (ไปที่แท็บ แหล่งภาพ)');}}
+function shapePath(c,x,y,w,h){if(S.pip.shape==='circle'){c.beginPath();c.arc(x+w/2,y+h/2,w/2,0,Math.PI*2);}else rr(c,x,y,w,h,26);}
+function drawPip(c){const P=S.pip;const w=W*P.size/100,h=P.shape==='circle'?w:w*9/16;const m=40,bOff=72*ease(A.ticker);
+  const x=P.pos[1]==='r'?W-w-m:m,y=P.pos[0]==='b'?H-h-m-bOff:m;
+  c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=36;c.fillStyle='#111';shapePath(c,x,y,w,h);c.fill();c.restore();
+  c.save();shapePath(c,x,y,w,h);c.clip();if(!(camOk()&&drawCover(c,camV,x,y,w,h,P.mirror))){c.fillStyle='#22282f';c.fillRect(x,y,w,h);c.fillStyle='#9aa5b1';c.font=F(600,Math.round(w/9));c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',x+w/2,y+h/2);}c.restore();
+  if(P.ring){c.save();c.lineWidth=8;c.strokeStyle=S.brand.accent;shapePath(c,x,y,w,h);c.stroke();c.restore();}}
+function sPip(c,t){sScreen(c,t);drawPip(c);}
+function sSbs(c,t){drawBg(c,t);const sw=1300,sh=sw*9/16,sx=60,sy=(H-sh)/2+20;
+  c.fillStyle='rgba(0,0,0,.4)';rr(c,sx,sy,sw,sh,18);c.fill();
+  c.save();rr(c,sx,sy,sw,sh,18);c.clip();if(!(scrOk()&&drawContain(c,scrV,sx,sy,sw,sh)))placeholder(c,sx+30,sy+30,sw-60,sh-60,'ยังไม่ได้เลือกสไลด์/หน้าจอ');c.restore();
+  const cx=sx+sw+40,cw=W-cx-60,ch=sh;
+  c.save();rr(c,cx,sy,cw,ch,18);c.clip();if(!(camOk()&&drawCover(c,camV,cx,sy,cw,ch,S.pip.mirror))){c.fillStyle='#22282f';c.fillRect(cx,sy,cw,ch);c.fillStyle='#9aa5b1';c.font=F(600,40);c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',cx+cw/2,sy+ch/2);}
+  const p=S.lower.people[S.lower.idx];if(p){const g=c.createLinearGradient(0,sy+ch-200,0,sy+ch);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(cx,sy+ch-200,cw,200);
+    c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font=F(700,38);c.fillText(p.name,cx+28,sy+ch-(p.role?70:34),cw-56);if(p.role){c.fillStyle=S.brand.accent;c.font=F(500,26);c.fillText(p.role,cx+28,sy+ch-30,cw-56);}}
+  c.restore();
+  c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';c.font=F(600,40);c.fillText(S.text.title,sx,sy-32,sw);}
+function sBreak(c,t){drawBg(c,t);
+  stack(c,[[iLogo(),0],[iText(c,110,700,S.text.breakH,'#fff',1),72],[iDigits(c,250,S.brand.accent),80],[iText(c,48,400,(S.text.breakN||'').replace('{time}',endClock()),'rgba(255,255,255,.88)',1),72]]);}
+function sEnd(c,t){drawBg(c,t);
+  stack(c,[[iLogo(),0],[iText(c,100,700,S.text.endH,'#fff',2),72],[iText(c,48,500,S.text.endN,S.brand.accent,2),44],[iText(c,36,400,[S.text.title,S.text.subtitle].filter(Boolean).join('  |  '),'rgba(255,255,255,.7)',1),72]]);}
+const DRAW={start:sStart,cam:sCam,pip:sPip,sbs:sSbs,screen:sScreen,break:sBreak,end:sEnd};
+function drawScene(id,c,t){c.save();c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';(DRAW[id]||sStart)(c,t);c.restore();}
+
+function drawOverlays(c,t,dt){c.save();
+  const tk=ease(A.ticker);
+  if(A.timer>0&&cur!=='start'&&cur!=='break'){const rem=tRemain();const txt='เหลือเวลา '+fmt(rem);c.font=F(600,38);const w=c.measureText(txt).width+64;const left=!LO.occ.tl?40:!LO.occ.tr?W-w-40:(W-w)/2;
+    c.globalAlpha=ease(A.timer);c.fillStyle='rgba(0,0,0,.62)';rr(c,left,40,w,70,35);c.fill();c.fillStyle=rem<60000&&tState()!=='idle'?'#ff7b7b':'#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(txt,left+32,77);c.globalAlpha=1;}
+  if(A.ticker>0){const th=72,y=H-th*tk;c.fillStyle='rgba(8,12,10,.92)';c.fillRect(0,y,W,th);c.font=F(700,34);const lbl=S.ticker.label||'';const lw=lbl?c.measureText(lbl).width+64:0;
+    c.save();c.beginPath();c.rect(lw,y,W-lw,th);c.clip();c.font=F(400,36);c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';const tw=c.measureText(S.ticker.text).width;tickX-=S.ticker.speed*dt/1000;if(tickX+tw<lw)tickX=W;c.fillText(S.ticker.text,tickX,y+th/2+2);c.restore();
+    if(lw){c.fillStyle=S.brand.accent;c.fillRect(0,y,lw,th);c.fillStyle=S.brand.dark;c.font=F(700,34);c.textAlign='left';c.textBaseline='middle';c.fillText(lbl,32,y+th/2+2);}}
+  if(A.lower>0){const p=S.lower.people[S.lower.idx];if(p&&p.name){const e=ease(A.lower);c.font=F(700,54);const nw=c.measureText(p.name).width;c.font=F(500,32);const rw=p.role?c.measureText(p.role).width:0;
+    const nameH=90,roleH=p.role?58:0,x=80,by=H-60-72*tk-(LO.occ.bl?LO.occ.bl+24:0)-subReserve()*ease(A.sub),y=by-nameH-roleH,boxW=Math.max(nw,rw)+110;
+    c.save();c.beginPath();c.rect(x,y-10,(boxW+30)*e,nameH+roleH+20);c.clip();
+    c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=24;c.fillStyle=S.brand.primary;c.fillRect(x+14,y,nw+100,nameH);c.shadowBlur=0;
+    c.fillStyle=S.brand.accent;c.fillRect(x,y,14,nameH+roleH);
+    c.fillStyle='#fff';c.font=F(700,54);c.textAlign='left';c.textBaseline='middle';c.fillText(p.name,x+60,y+nameH/2+3);
+    if(roleH){c.fillStyle='rgba(255,255,255,.96)';c.fillRect(x+14,y+nameH,rw+100,roleH);c.fillStyle=S.brand.dark;c.font=F(500,32);c.fillText(p.role,x+60,y+nameH+roleH/2+2);}
+    c.restore();}}
+  drawSubs(c,tk);
+  /* images: frontmost layer, on top of everything */
+  LO.list.forEach(([i,x,y,h])=>{c.globalAlpha=ease(IA[i]);drawSlot(c,i,x,y,h);});
+  LO.center.forEach(i=>{const e=ease(IA[i]);const h=Math.min(H-160,S.logos[i].size*2.6);let w=slotW(i,h),hh=h;if(w>W-160){hh=h*(W-160)/w;w=W-160;}c.globalAlpha=e;c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=40;drawSlot(c,i,W/2-w/2,(H-hh)/2+(1-e)*30,hh);c.restore();});
+  c.globalAlpha=1;
+  c.restore();}
+
+let outWin=null,outStream=null,mirrorCtx=null;
+function frame(){const now=performance.now();if(now-lastF<28)return;const dt=lastF?Math.min(120,now-lastF):33;lastF=now;
+  for(const k in A){const tg=S.show[k]?1:0,st=dt/380;A[k]=A[k]<tg?Math.min(tg,A[k]+st):Math.max(tg,A[k]-st);}
+  SLOTS.forEach(i=>{const tg=imgVisible(i)?1:0,st=dt/380;IA[i]=IA[i]<tg?Math.min(tg,IA[i]+st):Math.max(tg,IA[i]-st);});
+  if(lowerHideAt&&Date.now()>=lowerHideAt){lowerHideAt=0;S.show.lower=false;syncOv();}
+  tCheck();LO=cornerLayout(ease(A.ticker));
+  const dur=S.trans==='cut'?0:Number(S.transMs)||0;const k=prev&&dur>0?Math.min(1,(now-tSw)/dur):1;
+  if(k<1){drawScene(prev,xA,now);drawScene(cur,xB,now);ctx.globalAlpha=1;ctx.drawImage(bA,0,0);ctx.globalAlpha=ease(k);ctx.drawImage(bB,0,0);ctx.globalAlpha=1;}
+  else{prev=null;drawScene(cur,ctx,now);}
+  drawOverlays(ctx,now,dt);
+  if(mirrorCtx){try{if(outWin&&!outWin.closed)mirrorCtx.drawImage(cv,0,0,W,H);else mirrorCtx=null;}catch(e){mirrorCtx=null;}}}
+// Worker ticks keep rendering when this window is in the background; rAF as backup.
+try{const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));wk.onmessage=frame;}catch(e){}
+(function raf(){frame();requestAnimationFrame(raf);})();
+setInterval(frame,33);
+
+function setScene(id){if(!DRAW[id]||id===cur)return;prev=cur;cur=id;tSw=performance.now();S.active=id;sceneMusic(id);renderScenes();save();}
+
+/* ---------- output window ---------- */
+function openOutput(){if(outWin&&!outWin.closed){outWin.focus();return;}
+  outWin=window.open('','TWStudioOutput','width=1280,height=760');
+  if(!outWin){toast('เบราว์เซอร์บล็อกป๊อปอัป: กดอนุญาตที่แถบที่อยู่ แล้วกดใหม่ หรือใช้โหมดจอสะอาด (C)');return;}
+  const d=outWin.document;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>TW Studio OUTPUT</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}video,canvas{width:100%;height:100%;object-fit:contain;display:block}</style></head><body></body></html>');d.close();
+  let ok=false;
+  try{outStream=outStream||cv.captureStream(30);const v=d.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;d.body.appendChild(v);v.srcObject=outStream;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});ok=true;}catch(e){ok=false;}
+  if(!ok){d.body.innerHTML='';const c2=d.createElement('canvas');c2.width=W;c2.height=H;d.body.appendChild(c2);mirrorCtx=c2.getContext('2d');}
+  const ow=outWin,fsT=()=>{const de=d.documentElement;if(!d.fullscreenElement){const r=de.requestFullscreen&&de.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}else d.exitFullscreen();};
+  ow.addEventListener('dblclick',fsT);
+  ow.addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){fsT();e.preventDefault();return;}onKey(e);});
+  toast('เปิดจอ Output แล้ว: ดับเบิลคลิกหรือกด F ที่หน้าต่าง Output เพื่อเต็มจอ แล้ว Share หน้าต่าง "TW Studio OUTPUT" ใน Teams');chips();}
+setInterval(()=>{chips();},1000);
+$('#btnOutput').onclick=openOutput;
+
+/* ---------- clean mode ---------- */
+function clean(on){document.body.classList.toggle('clean',on===undefined?!document.body.classList.contains('clean'):on);}
+$('#btnClean').onclick=()=>{clean(true);toast('โหมดจอสะอาด: กด Esc หรือ C เพื่อออก');};
+$('#stage').ondblclick=()=>clean(false);
+
+/* ---------- UI ---------- */
+function renderScenes(){$('#sceneList').innerHTML=SCENES.map((s,i)=>`<button class="scene ${s.id===cur?'live':''}" data-scene="${s.id}"><span class="k">${i+1}</span><span><span class="n">${s.name}</span><span class="d">${s.d}${S.music.auto&&S.music.scenes[s.id]?' + เพลง':''}</span></span></button>`).join('');}
+$('#sceneList').onclick=e=>{const b=e.target.closest('[data-scene]');if(b)setScene(b.dataset.scene);};
+function syncImgBar(){const bar=document.getElementById('imgBar');if(!bar)return;bar.innerHTML=SLOTS.map(i=>{const has=!!imgData['logo'+i],on=has&&S.logos[i].on&&S.show.logo;return `<button class="ib ${on?'on':''}" data-img="${i}" ${has?'':'disabled'}><span class="th">${has?`<img src="${imgData['logo'+i]}" alt="">`:''}</span><span><b>รูป ${i+1}</b><small>${has?(on?'กำลังแสดง':'ซ่อนอยู่')+' (Shift+'+(i+1)+')':'ยังไม่มีรูป'}</small></span></button>`;}).join('');}
+function syncOv(){syncImgBar();$$('[data-ov]').forEach(b=>b.classList.toggle('on',!!S.show[b.dataset.ov]));}
+function toggleOv(k){S.show[k]=!S.show[k];if(k==='lower'){lowerHideAt=S.show.lower&&S.lower.auto>0?Date.now()+S.lower.auto*1000:0;}if(k==='ticker'&&S.show.ticker)tickX=W;syncOv();save();}
+$$('[data-ov]').forEach(b=>b.onclick=()=>b.dataset.ov==='sub'?subToggle():toggleOv(b.dataset.ov));
+function showPerson(i){S.lower.idx=i;A.lower=0;S.show.lower=true;lowerHideAt=S.lower.auto>0?Date.now()+S.lower.auto*1000:0;syncOv();renderPeople();save();}
+function speaker(d){const n=S.lower.people.length;if(!n)return;S.lower.idx=(S.lower.idx+d+n)%n;if(S.show.lower)A.lower=0;renderPeople();save();}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function renderPeople(){$('#pplList').innerHTML=S.lower.people.map((p,i)=>`<div class="it ${i===S.lower.idx?'cur':''}"><div class="col"><input data-pn="${i}" value="${esc(p.name)}" placeholder="ชื่อ-นามสกุล"><input data-pr="${i}" value="${esc(p.role)}" placeholder="ตำแหน่ง / หน่วยงาน"></div><div class="col" style="flex:none"><button data-pshow="${i}" class="primary">แสดง</button><button data-pdel="${i}" class="danger">ลบ</button></div></div>`).join('');}
+$('#pplList').oninput=e=>{const t=e.target;if(t.dataset.pn!=null)S.lower.people[t.dataset.pn].name=t.value;if(t.dataset.pr!=null)S.lower.people[t.dataset.pr].role=t.value;save();};
+$('#pplList').onclick=e=>{const t=e.target;if(t.dataset.pshow!=null)showPerson(Number(t.dataset.pshow));if(t.dataset.pdel!=null){S.lower.people.splice(Number(t.dataset.pdel),1);if(S.lower.idx>=S.lower.people.length)S.lower.idx=Math.max(0,S.lower.people.length-1);renderPeople();save();}};
+$('#btnAddP').onclick=()=>{S.lower.people.push({name:'',role:''});renderPeople();save();const ins=$$('#pplList [data-pn]');ins[ins.length-1].focus();};
+
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;$$('#tabs button').forEach(x=>x.classList.toggle('act',x===b));$$('.pane').forEach(p=>p.classList.toggle('act',p.id==='p-'+b.dataset.tab));};
+
+function getP(p){return p.split('.').reduce((o,k)=>o==null?undefined:o[k],S);}
+function setP(p,v){const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>{o=o[k];});o[ks[ks.length-1]]=v;}
+function syncInputs(){$$('[data-k]').forEach(el=>{const v=getP(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el)el.value=v==null?'':v;});}
+$$('[data-k]').forEach(el=>{el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{const p=el.dataset.k;let v=el.type==='checkbox'?el.checked:(el.type==='number'||el.type==='range')?Number(el.value):el.value;setP(p,v);
+  $$(`[data-k="${p}"]`).forEach(o=>{if(o!==el){if(o.type==='checkbox')o.checked=!!v;else o.value=v;}});
+  if(p==='music.vol'&&gainN&&!audio.paused&&!fadingOut){gainN.gain.cancelScheduledValues(actx.currentTime);gainN.gain.setTargetAtTime(vol(),actx.currentTime,.05);}
+  if(p.startsWith('music.'))renderScenes();
+  if(p.startsWith('logos.'))syncImgBar();
+  if(p==='sub.src')subRestart();
+  save();});});
+
+$$('[data-preset]').forEach(b=>b.onclick=()=>{merge(S,clone(PRESETS[b.dataset.preset]));syncInputs();save();toast('ใช้เทมเพลต '+b.textContent+' แล้ว');});
+
+function readImg(input,kind){input.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setImg(kind,r.result,true);r.readAsDataURL(f);e.target.value='';};}
+readImg($('#bgIn'),'bg');SLOTS.forEach(i=>readImg($('#lin'+i),'logo'+i));
+$('#btnBg').onclick=()=>$('#bgIn').click();$('#btnBgX').onclick=()=>setImg('bg',null,true);
+$('#logoSlots').addEventListener('click',e=>{const u=e.target.dataset.lup,x=e.target.dataset.lx;if(u!=null)$('#lin'+u).click();if(x!=null)setImg('logo'+x,null,true);});
+function toggleImg(i){if(!imgs['logo'+i]){toast('รูป '+(i+1)+' ยังไม่ได้อัปโหลด (แท็บ แบรนด์)');return;}S.logos[i].on=!S.logos[i].on;if(S.logos[i].on&&!S.show.logo){S.show.logo=true;syncOv();}syncInputs();syncImgBar();save();}
+$('#imgBar').onclick=e=>{const b=e.target.closest('[data-img]');if(b)toggleImg(Number(b.dataset.img));};
+$('#btnExp').onclick=()=>{const data=Object.assign(clone(S),{_logos:SLOTS.map(i=>imgData['logo'+i]),_bg:imgData.bg});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='tw-studio-'+(S.text.title||'template').replace(/[\\/:*?"<>|]/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();};
+$('#btnImp').onclick=()=>$('#impIn').click();
+$('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S=merge(clone(DEFAULT),d);fixLogos(d);if(Array.isArray(d._logos))SLOTS.forEach(i=>setImg('logo'+i,d._logos[i]||null,true));else if(d._logo!==undefined)setImg('logo0',d._logo,true);if(d._bg!==undefined)setImg('bg',d._bg,true);syncInputs();renderPeople();renderScenes();syncOv();save();toast('โหลดเทมเพลตแล้ว');}catch(err){toast('อ่านไฟล์ไม่ได้: '+err.message);}};r.readAsText(f);e.target.value='';};
+$('#btnReset').onclick=()=>{if(!confirm('คืนค่าเริ่มต้นทั้งหมด (ข้อความ สี โลโก้ รายชื่อ)?'))return;S=clone(DEFAULT);SLOTS.forEach(i=>setImg('logo'+i,null,true));setImg('bg',null,true);syncInputs();renderPeople();renderScenes();syncOv();save();};
+
+function chips(){$('#chCam').classList.toggle('ok',!!camStream);$('#chScr').classList.toggle('ok',!!scrStream);const o=!!(outWin&&!outWin.closed);$('#chOut').classList.toggle('ok',o);$('#stage').classList.toggle('out',o);$('#liveTag').textContent=o?'LIVE: กำลังส่งไปจอ Output':'PROGRAM';$('#chMus').classList.toggle('ok',!audio.paused&&!fadingOut);}
+
+/* ---------- keyboard (uses physical keys, works with Thai layout) ---------- */
+const KEYMAP={KeyU:()=>subToggle(),KeyL:()=>toggleOv('lower'),KeyT:()=>toggleOv('ticker'),KeyG:()=>toggleOv('logo'),KeyK:()=>toggleOv('timer'),BracketLeft:()=>speaker(-1),BracketRight:()=>speaker(1),KeyS:tToggle,KeyR:tReset,KeyM:mToggle,KeyN:mNext,KeyB:chime,KeyC:()=>clean(),KeyO:openOutput,Escape:()=>clean(false)};
+function onKey(e){const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const m=/^(?:Digit|Numpad)([1-7])$/.exec(e.code);if(m){const n=Number(m[1]);if(e.shiftKey){if(n<=4)toggleImg(n-1);}else setScene(SCENES[n-1].id);e.preventDefault();return;}
+  const f=KEYMAP[e.code];if(f){f();e.preventDefault();}}
+window.addEventListener('keydown',onKey);
+window.addEventListener('beforeunload',e=>{if(outWin&&!outWin.closed){e.preventDefault();e.returnValue='';}});
+
+/* ---------- panel readouts ---------- */
+const ST={idle:'พร้อม (ยังไม่เริ่ม)',run:'กำลังนับ',pause:'หยุดชั่วคราว',done:'หมดเวลา'};
+const vuData=new Uint8Array(1024);
+(function ui(){const r=fmt(tRemain()),s=tState();$('#tmrBig').textContent=r;$('#qT').textContent=r;$('#tmrState').textContent=ST[s];$('#qTs2').textContent='('+ST[s]+')';
+  let lv=0;if(anal&&!audio.paused){anal.getByteTimeDomainData(vuData);let sum=0;for(let i=0;i<vuData.length;i++){const v=(vuData[i]-128)/128;sum+=v*v;}lv=Math.min(1,Math.sqrt(sum/vuData.length)*3);}
+  $('#vu').style.width=$('#vu2').style.width=(lv*100).toFixed(0)+'%';requestAnimationFrame(ui);})();
+
+syncInputs();renderScenes();renderPeople();renderTracks();syncOv();chips();
+if(document.fonts&&document.fonts.load)['Prompt','Kanit','Sarabun','Noto Sans Thai'].forEach(f=>{document.fonts.load(`700 40px "${f}"`);document.fonts.load(`400 40px "${f}"`);});
+window.__tw={setScene,toggleOv,showPerson,S,tStart};
+}
+</script>
+</body>
+</html>
