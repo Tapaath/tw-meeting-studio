@@ -287,12 +287,6 @@ body.clean .tag{display:none}
       <h3>ซับไตเติลสด 3 ภาษา</h3>
       <button id="subBtn" class="primary" style="width:100%">เริ่มซับไตเติล (U)</button>
       <div class="note" id="subStat" style="margin-top:6px"><span class="lv" id="subLv"></span>ยังไม่เริ่ม</div>
-      <div class="f"><label>แหล่งเสียงที่ใช้ทำซับ</label><select data-k="sub.input" id="subInput">
-        <option value="mic">ไมโครโฟน: คนที่พูดหน้าเครื่องนี้</option>
-        <option value="sys">เสียงจากคอมพิวเตอร์: ผู้เข้าร่วมใน Teams</option>
-        <option value="mix">ไมโครโฟน + เสียงจากคอมพิวเตอร์: ทุกคน</option></select></div>
-      <div class="f" id="subMicRow"><label>ไมโครโฟน</label><select id="subMic"><option value="">ไมโครโฟนหลักของเครื่อง</option></select></div>
-      <div class="note">ระดับเสียงที่ระบบได้ยิน</div><div class="meter" style="margin:4px 0 10px"><i id="subVu"></i></div>
       <div class="subprev" id="subPrev"><div><b>EN</b><span data-sp="en"></span></div><div><b>TH</b><span data-sp="th"></span></div><div><b>VI</b><span data-sp="vi"></span></div></div>
       <div class="note" id="pairStat" style="margin-bottom:8px"></div>
       <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนตอนผู้พูดเปลี่ยนภาษา: Shift+8 ไทย, Shift+9 English, Shift+0 Tiếng Việt)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
@@ -305,7 +299,7 @@ body.clean .tag{display:none}
         <div class="f"><label>บรรทัดต่อภาษา</label><select data-k="sub.lines"><option value="1">1 บรรทัด</option><option value="2">2 บรรทัด</option></select></div>
         <div class="f"><label>ซ่อนเมื่อเงียบ (วินาที)</label><input type="number" min="2" max="30" data-k="sub.hold"></div>
       </div>
-      <div class="warn">ถ้าเลือก "เสียงจากคอมพิวเตอร์" เบราว์เซอร์จะให้เลือกสิ่งที่จะแชร์: ใช้ Teams แอปให้เลือก <b>ทั้งหน้าจอ</b> และเปิด <b>Share system audio</b> ใช้ Teams บนเว็บให้เลือก <b>แท็บของ Teams</b> และเปิด <b>Share tab audio</b> เพลงประกอบที่เปิดอยู่จะถูกนำไปทำซับด้วย ควรปิดเพลงระหว่างช่วงที่ต้องการซับ</div>
+      <div class="warn">ฟังจากไมโครโฟนหลักของเครื่องนี้เท่านั้น จึงทำซับให้ผู้พูดที่อยู่หน้าเครื่องนี้ ไม่ได้ฟังเสียงผู้เข้าร่วมคนอื่นใน Teams</div>
       <p class="note">ต้องใช้ Microsoft Edge 148 ขึ้นไป หรือ Chrome 138 ขึ้นไป บนคอมพิวเตอร์ และต้องต่ออินเทอร์เน็ต การแปลภาษาทำในเครื่อง (ครั้งแรกจะดาวน์โหลดโมเดลแปลภาษา) ส่วนการถอดเสียงเป็นข้อความ เบราว์เซอร์จะส่งเสียงไปประมวลผลที่บริการของผู้ผลิตเบราว์เซอร์ (Edge: Microsoft, Chrome: Google) ระบบนี้ไม่บันทึกข้อความใดๆ ไว้</p>
     </div>
 
@@ -371,7 +365,7 @@ const DEFAULT={
   lower:{people:[{name:'ชื่อวิทยากร',role:'ตำแหน่ง / หน่วยงาน'}],idx:0,auto:0},
   ticker:{label:'ประกาศ',text:'ยินดีต้อนรับทุกท่าน กรุณาปิดไมโครโฟนเมื่อไม่ได้พูด และพิมพ์คำถามไว้ในแชทได้ตลอดเวลา',speed:140},
   show:{lower:false,ticker:false,logo:true,timer:false,sub:false},
-  sub:{src:'th',show:{en:true,th:true,vi:true},size:40,lines:1,hold:6,input:'mic',micDev:''},
+  sub:{src:'th',show:{en:true,th:true,vi:true},size:40,lines:1,hold:6},
   logos:[{on:true,pos:'tr',size:140},{on:false,pos:'tl',size:140},{on:false,pos:'c',size:140},{on:false,pos:'br',size:140}],
   timer:{mode:'dur',minutes:10,until:'09:00',onZero:'',chime:true},
   music:{vol:60,auto:true,fade:true,scenes:{start:true,cam:false,pip:false,sbs:false,screen:false,break:true,end:true,multi:false,slidecams:false}}
@@ -556,30 +550,15 @@ function recStart(){if(!SUB.running)return;const r=new SR();SUB.rec=r;r.lang=REC
   r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){subStop();toast('ใช้ไมโครโฟนไม่ได้: กดอนุญาตไมโครโฟนที่แถบที่อยู่ของเบราว์เซอร์');subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');return;}
     if(e.error==='language-not-supported'){subStop();subStatus('เบราว์เซอร์นี้ไม่รองรับการถอดเสียงภาษาที่เลือก');return;}subStatus('การเชื่อมต่อสะดุด ('+e.error+') กำลังลองใหม่...');};
   r.onend=()=>{if(SUB.running&&SUB.rec===r){SUB.retry++;setTimeout(()=>{if(SUB.running&&SUB.rec===r)recStart();},Math.min(3000,250*SUB.retry));}};
-  try{if(SUB.track)r.start(SUB.track);else r.start();}catch(e){if(SUB.track&&!SUB.noTrack){SUB.noTrack=true;toast('เบราว์เซอร์นี้เลือกแหล่งเสียงไม่ได้ จะใช้ไมโครโฟนหลักของเครื่องแทน (ต้องใช้ Edge/Chrome 135 ขึ้นไป)');}try{r.start();}catch(e2){}}}
-/* audio input for subtitles: chosen mic, computer sound (Teams), or both mixed */
-SUB.inS=[];SUB.track=null;SUB.ac=null;SUB.an=null;
-function inStop(){SUB.inS.forEach(st=>st.getTracks().forEach(t=>t.stop()));SUB.inS=[];SUB.track=null;if(SUB.ac){try{SUB.ac.close();}catch(e){}}SUB.ac=null;SUB.an=null;}
-async function listMics(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.deviceId!=='communications');const sel=$('#subMic');
-  sel.innerHTML='<option value="">ไมโครโฟนหลักของเครื่อง</option>'+ds.map((d,k)=>`<option value="${d.deviceId}">${(d.label||('ไมโครโฟน '+(k+1))).replace(/[<>&"]/g,'')}</option>`).join('');sel.value=S.sub.micDev||'';if(sel.value!==(S.sub.micDev||''))sel.value='';}catch(e){}}
-async function buildInput(){inStop();const mode=S.sub.input||'mic';
-  if(mode!=='mic'){const d=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'exclude'});
-    if(!d.getAudioTracks().length){d.getTracks().forEach(t=>t.stop());const er=new Error('ไม่ได้เปิดการแชร์เสียง (Share system audio / Share tab audio)');er.name='NoAudio';throw er;}
-    d.getVideoTracks().forEach(t=>t.stop());d.getAudioTracks()[0].onended=()=>{if(SUB.running){subStop();toast('หยุดรับเสียงจากคอมพิวเตอร์แล้ว ซับไตเติลหยุดด้วย');}};SUB.inS.push(new MediaStream(d.getAudioTracks()));}
-  if(mode!=='sys'){const id=S.sub.micDev;const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:true,noiseSuppression:true}});SUB.inS.push(m);listMics();}
-  const AC=window.AudioContext||window.webkitAudioContext;SUB.ac=new AC();SUB.an=SUB.ac.createAnalyser();SUB.an.fftSize=1024;
-  if(SUB.inS.length===1){SUB.ac.createMediaStreamSource(SUB.inS[0]).connect(SUB.an);SUB.track=SUB.inS[0].getAudioTracks()[0];}
-  else{const dest=SUB.ac.createMediaStreamDestination();SUB.inS.forEach(st=>{const src=SUB.ac.createMediaStreamSource(st);src.connect(dest);src.connect(SUB.an);});SUB.track=dest.stream.getAudioTracks()[0];}}
-$('#subMic').onchange=e=>{S.sub.micDev=e.target.value;save();if(SUB.running&&S.sub.input!=='sys'){subStop();subStart();}};
-function subMicRow(){$('#subMicRow').style.display=S.sub.input==='sys'?'none':'';}
+  try{r.start();}catch(e){}}
 async function subStart(){if(!SR){toast('เบราว์เซอร์นี้ไม่รองรับการถอดเสียง ใช้ Microsoft Edge หรือ Chrome');return;}
   const prep=prepAll();
-  SUB.running=true;S.show.sub=true;syncOv();subUI();subStatus(S.sub.input==='mic'?'กำลังขอใช้ไมโครโฟน...':'เลือกหน้าจอ/แท็บ และเปิดการแชร์เสียง...');
-  try{await buildInput();}catch(e){subStop();subStatus('ยังไม่ได้รับเสียง');if(e&&e.name!=='NotAllowedError'||S.sub.input==='mic')toast('รับเสียงไม่ได้: '+(e&&e.name==='NoAudio'?e.message:errMsg(e)));return;}
+  SUB.running=true;S.show.sub=true;syncOv();subUI();subStatus('กำลังขอใช้ไมโครโฟน...');
+  if(!SUB.mic){try{SUB.mic=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){subStop();subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');toast('ใช้ไมโครโฟนไม่ได้: '+errMsg(e));return;}}
   if(!SUB.running)return;recStart();
   prep.then(()=>{if(!('Translator' in self))toast('เบราว์เซอร์นี้ยังแปลภาษาในเครื่องไม่ได้ (ต้องใช้ Edge 148+ หรือ Chrome 138+) จะแสดงเฉพาะภาษาที่พูด');
     else{const bad=PAIRS.filter(([a,b])=>!SUB.tr[a+'>'+b]).map(([a,b])=>TAG[a]+'>'+TAG[b]);if(bad.length)toast('ตัวแปลบางคู่ยังไม่พร้อม: '+bad.join(', ')+' (ดูแท็บ ซับ)');}});}
-function subStop(){SUB.running=false;S.show.sub=false;inStop();const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);syncOv();subUI();subStatus('หยุดแล้ว');}
+function subStop(){SUB.running=false;S.show.sub=false;if(SUB.mic){SUB.mic.getTracks().forEach(t=>t.stop());SUB.mic=null;}const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);syncOv();subUI();subStatus('หยุดแล้ว');}
 function subToggle(){if(SUB.running)subStop();else subStart();}
 function subRestart(){langBarUI();if(!SUB.running)return;const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}subStatus('กำลังเปลี่ยนภาษา...');recStart();}
 function setSrc(l){if(S.sub.src===l)return;S.sub.src=l;syncInputs();save();subRestart();toast('ภาษาผู้พูด: '+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[l]);}
@@ -764,7 +743,6 @@ $$('[data-k]').forEach(el=>{el.addEventListener(el.tagName==='SELECT'||el.type==
   if(p.startsWith('music.'))renderScenes();
   if(p.startsWith('logos.'))syncImgBar();
   if(p==='sub.src')subRestart();
-  if(p==='sub.input'){subMicRow();if(SUB.running){subStop();subStart();}}
   save();});});
 
 $$('[data-preset]').forEach(b=>b.onclick=()=>{merge(S,clone(PRESETS[b.dataset.preset]));syncInputs();save();toast('ใช้เทมเพลต '+b.textContent+' แล้ว');});
@@ -796,10 +774,9 @@ const ST={idle:'พร้อม (ยังไม่เริ่ม)',run:'กำ
 const vuData=new Uint8Array(1024);
 (function ui(){const r=fmt(tRemain()),s=tState();$('#tmrBig').textContent=r;$('#qT').textContent=r;$('#tmrState').textContent=ST[s];$('#qTs2').textContent='('+ST[s]+')';
   let lv=0;if(anal&&!audio.paused){anal.getByteTimeDomainData(vuData);let sum=0;for(let i=0;i<vuData.length;i++){const v=(vuData[i]-128)/128;sum+=v*v;}lv=Math.min(1,Math.sqrt(sum/vuData.length)*3);}
-  $('#vu').style.width=$('#vu2').style.width=(lv*100).toFixed(0)+'%';
-  let sv=0;if(SUB.an){SUB.an.getByteTimeDomainData(vuData);let q=0;for(let i=0;i<vuData.length;i++){const v=(vuData[i]-128)/128;q+=v*v;}sv=Math.min(1,Math.sqrt(q/vuData.length)*3);}$('#subVu').style.width=(sv*100).toFixed(0)+'%';requestAnimationFrame(ui);})();
+  $('#vu').style.width=$('#vu2').style.width=(lv*100).toFixed(0)+'%';requestAnimationFrame(ui);})();
 
-syncInputs();renderScenes();renderPeople();renderTracks();syncOv();chips();langBarUI();pairUI();subMicRow();listMics();
+syncInputs();renderScenes();renderPeople();renderTracks();syncOv();chips();langBarUI();pairUI();
 if(document.fonts&&document.fonts.load)['Prompt','Kanit','Sarabun','Noto Sans Thai'].forEach(f=>{document.fonts.load(`700 40px "${f}"`);document.fonts.load(`400 40px "${f}"`);});
 window.__tw={setScene,toggleOv,showPerson,S,tStart};
 }
