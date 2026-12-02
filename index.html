@@ -195,7 +195,7 @@ body.clean .tag{display:none}
       <h3>กล้องมุมจอ (Picture-in-Picture)</h3>
       <div class="row">
         <div class="f"><label>รูปทรง</label><select data-k="pip.shape"><option value="round">สี่เหลี่ยมแนวนอน 16:9</option><option value="circle">วงกลม</option></select></div>
-        <div class="f"><label>ตำแหน่ง</label><select data-k="pip.pos"><option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option><option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option></select></div>
+        <div class="f"><label>ตำแหน่ง</label><select data-k="pip.pos"><option value="br">ขวาล่าง</option><option value="mr">กลางขวา</option><option value="tr">ขวาบน</option><option value="bl">ซ้ายล่าง</option><option value="ml">กลางซ้าย</option><option value="tl">ซ้ายบน</option></select></div>
       </div>
       <div class="f"><label>ขนาด (% ของความกว้างจอ)</label><input type="range" min="12" max="40" data-k="pip.size"></div>
       <label class="chk"><input type="checkbox" data-k="pip.ring">ขอบสีแบรนด์</label>
@@ -541,15 +541,23 @@ const VI_CH=/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếề�
 function detectLang(t){if(/[฀-๿]/.test(t))return 'th';if(VI_CH.test(t))return 'vi';if(/[A-Za-z]/.test(t))return S.sub.src==='vi'&&!/[A-Za-z]{2,}\s+[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(t)?'vi':'en';return S.sub.src;}
 async function trTo(from,to,txt){const d=SUB.tr[from+'>'+to];if(d)return d.translate(txt);const a=SUB.tr[from+'>en'],b=SUB.tr['en>'+to];if(from!=='en'&&to!=='en'&&a&&b)return b.translate(await a.translate(txt));return null;}
 function setText(l,t,seq){if(seq<SUB.seqL[l])return;SUB.seqL[l]=seq;SUB.text[l]=t;SUB.last=Date.now();subPrev();}
-async function doTr(txt){const my=++SUB.seq;const from=detectLang(txt);SUB.from=from;setText(from,txt,my);
+/* one translation at a time; while busy keep only the newest text */
+async function doTr(txt){if(SUB.busy){SUB.next=txt;return;}SUB.busy=true;try{await doTr1(txt);}finally{SUB.busy=false;if(SUB.next!=null){const t=SUB.next;SUB.next=null;doTr(t);}}}
+async function doTr1(txt){const my=++SUB.seq;const from=detectLang(txt);SUB.from=from;setText(from,txt,my);
   await Promise.all(SL.filter(l=>l!==from).map(async l=>{try{const o=await trTo(from,l,txt);if(o!=null)setText(l,o,my);}catch(e){}}));}
-function onSpeech(txt,final){const from=detectLang(txt);SUB.from=from;SUB.text[from]=txt;SUB.last=Date.now();subPrev();clearTimeout(SUB.trT);if(final)doTr(txt);else SUB.trT=setTimeout(()=>doTr(txt),300);}
+/* translate at most every 0.6 s while someone keeps talking (no waiting for a pause),
+   and close the sentence when it gets too long so it never piles up */
+const SEG_MAX={th:110,en:160,vi:150};
+function onSpeech(txt,final){const from=detectLang(txt);SUB.from=from;SUB.text[from]=txt;SUB.last=Date.now();subPrev();
+  if(final){clearTimeout(SUB.trT);SUB.trT=0;SUB.pend=null;doTr(txt);return;}
+  SUB.pend=txt;if(!SUB.trT)SUB.trT=setTimeout(()=>{SUB.trT=0;const t=SUB.pend;SUB.pend=null;if(t)doTr(t);},600);
+  if(txt.length>(SEG_MAX[from]||140)&&SUB.rec&&!SUB.cut){SUB.cut=true;try{SUB.rec.stop();}catch(e){}}}
 function recStart(){if(!SUB.running)return;const r=new SR();SUB.rec=r;r.lang=RECL[S.sub.src];r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
-  r.onstart=()=>{SUB.segStart=0;subStatus('กำลังฟัง ('+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[S.sub.src]+')',true);};
+  r.onstart=()=>{SUB.segStart=0;SUB.cut=false;subStatus('กำลังฟัง ('+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[S.sub.src]+')',true);};
   r.onresult=e=>{SUB.retry=0;let txt='',fin=true;for(let i=SUB.segStart;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false;}txt=txt.trim();if(fin)SUB.segStart=e.results.length;if(txt)onSpeech(txt,fin);};
   r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){subStop();toast('ใช้ไมโครโฟนไม่ได้: กดอนุญาตไมโครโฟนที่แถบที่อยู่ของเบราว์เซอร์');subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');return;}
     if(e.error==='language-not-supported'){subStop();subStatus('เบราว์เซอร์นี้ไม่รองรับการถอดเสียงภาษาที่เลือก');return;}subStatus('การเชื่อมต่อสะดุด ('+e.error+') กำลังลองใหม่...');};
-  r.onend=()=>{if(SUB.running&&SUB.rec===r){SUB.retry++;setTimeout(()=>{if(SUB.running&&SUB.rec===r)recStart();},Math.min(3000,250*SUB.retry));}};
+  r.onend=()=>{if(SUB.running&&SUB.rec===r){SUB.retry++;setTimeout(()=>{if(SUB.running&&SUB.rec===r)recStart();},SUB.cut?60:Math.min(3000,250*SUB.retry));}};
   try{r.start();}catch(e){}}
 async function subStart(){if(!SR){toast('เบราว์เซอร์นี้ไม่รองรับการถอดเสียง ใช้ Microsoft Edge หรือ Chrome');return;}
   const prep=prepAll();
@@ -558,7 +566,7 @@ async function subStart(){if(!SR){toast('เบราว์เซอร์นี
   if(!SUB.running)return;recStart();
   prep.then(()=>{if(!('Translator' in self))toast('เบราว์เซอร์นี้ยังแปลภาษาในเครื่องไม่ได้ (ต้องใช้ Edge 148+ หรือ Chrome 138+) จะแสดงเฉพาะภาษาที่พูด');
     else{const bad=PAIRS.filter(([a,b])=>!SUB.tr[a+'>'+b]).map(([a,b])=>TAG[a]+'>'+TAG[b]);if(bad.length)toast('ตัวแปลบางคู่ยังไม่พร้อม: '+bad.join(', ')+' (ดูแท็บ ซับ)');}});}
-function subStop(){SUB.running=false;S.show.sub=false;if(SUB.mic){SUB.mic.getTracks().forEach(t=>t.stop());SUB.mic=null;}const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);syncOv();subUI();subStatus('หยุดแล้ว');}
+function subStop(){SUB.running=false;S.show.sub=false;if(SUB.mic){SUB.mic.getTracks().forEach(t=>t.stop());SUB.mic=null;}const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);SUB.trT=0;SUB.pend=null;SUB.next=null;syncOv();subUI();subStatus('หยุดแล้ว');}
 function subToggle(){if(SUB.running)subStop();else subStart();}
 function subRestart(){langBarUI();if(!SUB.running)return;const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}subStatus('กำลังเปลี่ยนภาษา...');recStart();}
 function setSrc(l){if(S.sub.src===l)return;S.sub.src=l;syncInputs();save();subRestart();toast('ภาษาผู้พูด: '+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[l]);}
@@ -616,7 +624,7 @@ function sCam(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(camOk(0)&&drawCov
 function sScreen(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(scrOk()&&drawContain(c,scrV,0,0,W,H))){drawBg(c,t,true);placeholder(c,120,100,W-240,H-200,'ยังไม่ได้เลือกสไลด์/หน้าจอ (ไปที่แท็บ แหล่งภาพ)');}}
 function shapePath(c,x,y,w,h){if(S.pip.shape==='circle'){c.beginPath();c.arc(x+w/2,y+h/2,w/2,0,Math.PI*2);}else rr(c,x,y,w,h,26);}
 function drawPip(c){const P=S.pip;const w=W*P.size/100,h=P.shape==='circle'?w:w*9/16;const m=40,bOff=72*ease(A.ticker);
-  const x=P.pos[1]==='r'?W-w-m:m,y=P.pos[0]==='b'?H-h-m-bOff:m;
+  const x=P.pos[1]==='r'?W-w-m:m,y=P.pos[0]==='b'?H-h-m-bOff:P.pos[0]==='m'?(H-h)/2:m;
   c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=36;c.fillStyle='#111';shapePath(c,x,y,w,h);c.fill();c.restore();
   c.save();shapePath(c,x,y,w,h);c.clip();if(!(camOk(0)&&drawCover(c,camV,x,y,w,h,camMir(0)))){c.fillStyle='#22282f';c.fillRect(x,y,w,h);c.fillStyle='#9aa5b1';c.font=F(600,Math.round(w/9));c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',x+w/2,y+h/2);}c.restore();
   if(P.ring){c.save();c.lineWidth=8;c.strokeStyle=S.brand.accent;shapePath(c,x,y,w,h);c.stroke();c.restore();}}
