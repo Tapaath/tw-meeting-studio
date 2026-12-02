@@ -96,6 +96,7 @@ h3:first-child{margin-top:2px}
 .help li{margin-bottom:8px}
 .help table{width:100%;border-collapse:collapse;font-size:13px}
 .help td{padding:4px 2px;border-bottom:1px solid var(--line)}
+.cthumb{width:120px;aspect-ratio:16/9;background:#000;border-radius:6px;object-fit:cover;flex:none;align-self:flex-start}
 .lslot{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
 .lthumb{width:72px;height:72px;flex:none;border-radius:6px;background:repeating-conic-gradient(#2a3038 0 25%,#1c2127 0 50%) 0 0/16px 16px;display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--mut);text-align:center}
 .lthumb img{max-width:100%;max-height:100%}
@@ -134,7 +135,7 @@ body.clean .tag{display:none}
       <select data-k="trans"><option value="fade">Fade</option><option value="cut">Cut</option></select>
       <input type="number" min="100" max="3000" step="100" data-k="transMs" title="ระยะเวลา (มิลลิวินาที)">
     </div>
-    <p class="note">กดตัวเลข 1 ถึง 7 เพื่อสลับฉาก</p>
+    <p class="note">กดตัวเลข 1 ถึง 9 เพื่อสลับฉาก</p>
   </aside>
 
   <section class="center">
@@ -146,7 +147,7 @@ body.clean .tag{display:none}
       <button class="ov" data-ov="timer"><b>เวลามุมจอ</b><small>Timer overlay (K)</small></button>
       <button class="ov" data-ov="sub"><b>ซับไตเติล 3 ภาษา</b><small>EN / TH / VI (U)</small></button>
     </div>
-    <div class="langbar" id="langBar"><span class="note">ภาษาที่ผู้พูดใช้ (ซับ):</span><button data-src="th">ไทย (8)</button><button data-src="en">English (9)</button><button data-src="vi">Tiếng Việt (0)</button></div>
+    <div class="langbar" id="langBar"><span class="note">ภาษาที่ผู้พูดใช้ (ซับ):</span><button data-src="th">ไทย (Shift+8)</button><button data-src="en">English (Shift+9)</button><button data-src="vi">Tiếng Việt (Shift+0)</button></div>
     <div class="imgbar" id="imgBar"></div>
     <div class="quick">
       <div class="card">
@@ -181,11 +182,9 @@ body.clean .tag{display:none}
     </nav>
 
     <div class="pane act" id="p-src">
-      <h3>กล้อง</h3>
-      <div class="f"><select id="camSel"><option value="">กล้องเริ่มต้นของเครื่อง</option></select></div>
-      <div class="row"><button id="btnCam" class="primary">เปิดกล้อง</button><button id="btnCamOff">ปิดกล้อง</button></div>
-      <div id="camBox"></div>
-      <label class="chk"><input type="checkbox" data-k="pip.mirror">กลับด้านภาพกล้อง (แบบกระจก)</label>
+      <h3>กล้อง (สูงสุด 4 ตัว)</h3>
+      <div id="camRows"></div>
+      <p class="note">กล้อง 1 ใช้ในฉาก 2 ถึง 4 ส่วนฉาก 8 (หลายกล้อง) และ 9 (สไลด์ + หลายกล้อง) ใช้ทุกกล้องที่เปิดอยู่ เรียงตามหมายเลข</p>
       <div class="warn">ปิดกล้องใน Teams ระหว่างใช้ Studio เพราะกล้องบางรุ่นใช้ได้ทีละโปรแกรม ภาพกล้องจะไปถึงผู้เข้าร่วมผ่านจอ Output แทน</div>
 
       <h3>สไลด์ / หน้าจอ</h3>
@@ -195,7 +194,7 @@ body.clean .tag{display:none}
 
       <h3>กล้องมุมจอ (Picture-in-Picture)</h3>
       <div class="row">
-        <div class="f"><label>รูปทรง</label><select data-k="pip.shape"><option value="circle">วงกลม</option><option value="round">สี่เหลี่ยมมุมมน 16:9</option></select></div>
+        <div class="f"><label>รูปทรง</label><select data-k="pip.shape"><option value="round">สี่เหลี่ยมแนวนอน 16:9</option><option value="circle">วงกลม</option></select></div>
         <div class="f"><label>ตำแหน่ง</label><select data-k="pip.pos"><option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option><option value="tr">ขวาบน</option><option value="tl">ซ้ายบน</option></select></div>
       </div>
       <div class="f"><label>ขนาด (% ของความกว้างจอ)</label><input type="range" min="12" max="40" data-k="pip.size"></div>
@@ -290,7 +289,7 @@ body.clean .tag{display:none}
       <div class="note" id="subStat" style="margin-top:6px"><span class="lv" id="subLv"></span>ยังไม่เริ่ม</div>
       <div class="subprev" id="subPrev"><div><b>EN</b><span data-sp="en"></span></div><div><b>TH</b><span data-sp="th"></span></div><div><b>VI</b><span data-sp="vi"></span></div></div>
       <div class="note" id="pairStat" style="margin-bottom:8px"></div>
-      <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนตอนผู้พูดเปลี่ยนภาษา: กด 8 ไทย, 9 English, 0 Tiếng Việt)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
+      <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนตอนผู้พูดเปลี่ยนภาษา: Shift+8 ไทย, Shift+9 English, Shift+0 Tiếng Việt)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
       <div class="f"><label>ภาษาที่แสดงบนจอ</label>
         <label class="chk"><input type="checkbox" data-k="sub.show.en">English</label>
         <label class="chk"><input type="checkbox" data-k="sub.show.th">ไทย</label>
@@ -318,7 +317,7 @@ body.clean .tag{display:none}
       <p class="note">ใช้โหมดจอสะอาด (C) แล้ว Share หน้าต่างเบราว์เซอร์นี้แทน ควบคุมด้วยคีย์ลัด กด Esc เพื่อออก</p>
       <h3>คีย์ลัด</h3>
       <table>
-        <tr><td><span class="kbd">1</span> ถึง <span class="kbd">7</span></td><td>สลับฉาก</td></tr>
+        <tr><td><span class="kbd">1</span> ถึง <span class="kbd">9</span></td><td>สลับฉาก</td></tr>
         <tr><td><span class="kbd">L</span></td><td>แสดง/ซ่อนชื่อผู้พูด</td></tr>
         <tr><td><span class="kbd">[</span> <span class="kbd">]</span></td><td>ชื่อก่อนหน้า/ถัดไป</td></tr>
         <tr><td><span class="kbd">T</span></td><td>ตัววิ่ง</td></tr>
@@ -326,7 +325,7 @@ body.clean .tag{display:none}
         <tr><td><span class="kbd">G</span></td><td>เปิด/ปิดรูปซ้อนทั้งหมด</td></tr>
         <tr><td><span class="kbd">K</span></td><td>เวลามุมจอ</td></tr>
         <tr><td><span class="kbd">U</span></td><td>เริ่ม/หยุดซับไตเติล 3 ภาษา</td></tr>
-        <tr><td><span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span></td><td>ภาษาผู้พูด: ไทย / English / Tiếng Việt</td></tr>
+        <tr><td><span class="kbd">Shift</span>+<span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span></td><td>ภาษาผู้พูด: ไทย / English / Tiếng Việt</td></tr>
         <tr><td><span class="kbd">S</span> / <span class="kbd">R</span></td><td>เริ่ม-หยุดเวลา / รีเซ็ต</td></tr>
         <tr><td><span class="kbd">M</span> / <span class="kbd">N</span></td><td>เล่น-หยุดเพลง / เพลงถัดไป</td></tr>
         <tr><td><span class="kbd">B</span></td><td>เสียงสัญญาณ</td></tr>
@@ -351,21 +350,25 @@ const SCENES=[
   {id:'sbs',name:'สไลด์คู่กล้อง',d:'สไลด์ซ้าย กล้องขวา'},
   {id:'screen',name:'สไลด์เต็มจอ',d:'สไลด์'},
   {id:'break',name:'พักเบรก',d:'กราฟิก + นับถอยหลัง'},
-  {id:'end',name:'ปิดท้าย / ขอบคุณ',d:'กราฟิก'}
+  {id:'end',name:'ปิดท้าย / ขอบคุณ',d:'กราฟิก'},
+  {id:'multi',name:'หลายกล้อง',d:'กล้อง 2 ถึง 4 ตัว'},
+  {id:'slidecams',name:'สไลด์ + หลายกล้อง',d:'สไลด์ซ้าย กล้องแนวนอน 2-3 ตัว'}
 ];
 const GRAPHIC=new Set(['start','break','end']);
 const DEFAULT={
   brand:{primary:'#0f6b3e',accent:'#f5b700',dark:'#0b1f16',font:'Prompt',org:'Thai Wah'},
   text:{title:'Online Training',subtitle:'T&OD | Thai Wah',start:'เริ่มเร็วๆ นี้',breakH:'พักเบรก',breakN:'กลับมาพบกันเวลา {time} น.',endH:'ขอบคุณที่เข้าร่วมการอบรม',endN:'อย่าลืมทำแบบประเมินหลังการอบรม'},
   active:'start',trans:'fade',transMs:600,
-  pip:{shape:'circle',size:22,pos:'br',mirror:true,ring:true},
+  ver:3,
+  pip:{shape:'round',size:24,pos:'br',mirror:true,ring:true},
+  cams:[{dev:'',name:'',mirror:true},{dev:'',name:'',mirror:true},{dev:'',name:'',mirror:true},{dev:'',name:'',mirror:true}],
   lower:{people:[{name:'ชื่อวิทยากร',role:'ตำแหน่ง / หน่วยงาน'}],idx:0,auto:0},
   ticker:{label:'ประกาศ',text:'ยินดีต้อนรับทุกท่าน กรุณาปิดไมโครโฟนเมื่อไม่ได้พูด และพิมพ์คำถามไว้ในแชทได้ตลอดเวลา',speed:140},
   show:{lower:false,ticker:false,logo:true,timer:false,sub:false},
   sub:{src:'th',show:{en:true,th:true,vi:true},size:40,lines:1,hold:6},
   logos:[{on:true,pos:'tr',size:140},{on:false,pos:'tl',size:140},{on:false,pos:'c',size:140},{on:false,pos:'br',size:140}],
   timer:{mode:'dur',minutes:10,until:'09:00',onZero:'',chime:true},
-  music:{vol:60,auto:true,fade:true,scenes:{start:true,cam:false,pip:false,sbs:false,screen:false,break:true,end:true}}
+  music:{vol:60,auto:true,fade:true,scenes:{start:true,cam:false,pip:false,sbs:false,screen:false,break:true,end:true,multi:false,slidecams:false}}
 };
 const PRESETS={
   training:{text:{title:'Online Training',subtitle:'T&OD | Thai Wah',start:'เริ่มเร็วๆ นี้',breakH:'พักเบรก',breakN:'กลับมาพบกันเวลา {time} น.',endH:'ขอบคุณที่เข้าร่วมการอบรม',endN:'อย่าลืมทำแบบประเมินหลังการอบรม'},
@@ -378,7 +381,8 @@ function merge(base,add){for(const k in add){if(add[k]&&typeof add[k]==='object'
 const LS='twStudio.v1';
 let S=clone(DEFAULT);
 function fixLogos(src){const d=clone(DEFAULT.logos);if(Array.isArray(S.logos))S.logos.slice(0,4).forEach((l,i)=>{d[i]=Object.assign(d[i],l||{});});if(src&&src.logoPos&&!src.logos)d[0].pos=src.logoPos;S.logos=d;}
-try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);merge(S,o);fixLogos(o);}}catch(e){}
+try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);merge(S,o);fixLogos(o);if((o.ver||0)<3){S.pip.shape='round';S.cams[0].mirror=o.pip&&o.pip.mirror!==undefined?!!o.pip.mirror:true;S.ver=3;}}}catch(e){}
+if(!Array.isArray(S.cams)||S.cams.length<4){const d=clone(DEFAULT.cams);(S.cams||[]).forEach((c,i)=>{if(i<4)d[i]=Object.assign(d[i],c);});S.cams=d;}
 S.show.sub=false;
 let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}},300);}
@@ -439,24 +443,37 @@ let LO={occ:{tl:0,tr:0,bl:0,br:0},ext:{tl:0,tr:0,bl:0,br:0},list:[],center:[]};
 
 
 /* ---------- sources ---------- */
-const camV=document.createElement('video'),scrV=document.createElement('video');
-[camV,scrV].forEach(v=>{v.muted=true;v.playsInline=true;v.autoplay=true;v.className='prev';});
-$('#camBox').appendChild(camV);$('#scrBox').appendChild(scrV);
-let camStream=null,scrStream=null;
-const camOk=()=>camStream&&camV.readyState>=2;
+const scrV=document.createElement('video');scrV.muted=true;scrV.playsInline=true;scrV.autoplay=true;scrV.className='prev';$('#scrBox').appendChild(scrV);
+let scrStream=null;
+/* up to 4 cameras */
+const CAMS=[0,1,2,3].map(()=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.className='cthumb';return {v,stream:null};});
+const camV=CAMS[0].v;
+const camOk=(i=0)=>!!CAMS[i].stream&&CAMS[i].v.readyState>=2;
+const camMir=i=>!!(S.cams[i]&&S.cams[i].mirror);
+const anyCam=()=>CAMS.some(c=>c.stream);
+const openCams=()=>[0,1,2,3].filter(i=>CAMS[i].stream);
+$('#camRows').innerHTML=[0,1,2,3].map(i=>`<div class="lslot"><span id="cvb${i}"></span><div class="col">
+  <div class="row"><b>กล้อง ${i+1}</b><label class="nf"><input type="checkbox" data-k="cams.${i}.mirror">กลับด้าน (กระจก)</label></div>
+  <select class="camSel" data-cam="${i}"><option value="">กล้องเริ่มต้นของเครื่อง</option></select>
+  <input data-k="cams.${i}.name" placeholder="ชื่อที่แสดงบนภาพ (ไม่ใส่ก็ได้)">
+  <div class="row"><button data-con="${i}" class="primary">เปิด</button><button data-coff="${i}">ปิด</button></div></div></div>`).join('');
+CAMS.forEach((c,i)=>$('#cvb'+i).replaceWith(c.v));
 const scrOk=()=>scrStream&&scrV.readyState>=2;
 function stopStream(s){if(s)s.getTracks().forEach(t=>t.stop());}
 function errMsg(e){const n=e&&e.name;if(n==='NotAllowedError')return 'ไม่ได้รับอนุญาต (กดอนุญาตที่แถบที่อยู่ของเบราว์เซอร์)';if(n==='NotReadableError')return 'อุปกรณ์ถูกใช้งานโดยโปรแกรมอื่น เช่น Teams ให้ปิดกล้องใน Teams ก่อน';if(n==='NotFoundError')return 'ไม่พบอุปกรณ์';return (e&&e.message)||String(e);}
-async function listCams(){try{const ds=await navigator.mediaDevices.enumerateDevices();const sel=$('#camSel'),cur=sel.value;sel.innerHTML='<option value="">กล้องเริ่มต้นของเครื่อง</option>'+ds.filter(d=>d.kind==='videoinput').map((d,i)=>`<option value="${d.deviceId}">${(d.label||('กล้อง '+(i+1))).replace(/[<>&"]/g,'')}</option>`).join('');sel.value=cur;}catch(e){}}
-async function startCam(){if(!navigator.mediaDevices){toast('เบราว์เซอร์นี้ไม่รองรับกล้อง ใช้ Edge หรือ Chrome');return;}const id=$('#camSel').value;stopStream(camStream);camStream=null;
-  try{const s=await navigator.mediaDevices.getUserMedia({video:{deviceId:id?{exact:id}:undefined,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false});camStream=s;camV.srcObject=s;await camV.play().catch(()=>{});s.getVideoTracks()[0].onended=()=>{camStream=null;chips();};listCams();toast('เปิดกล้องแล้ว');}
-  catch(e){toast('เปิดกล้องไม่ได้: '+errMsg(e));}chips();}
+async function listCams(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  $$('.camSel').forEach(sel=>{const i=Number(sel.dataset.cam);sel.innerHTML='<option value="">กล้องเริ่มต้นของเครื่อง</option>'+ds.map((d,k)=>`<option value="${d.deviceId}">${(d.label||('กล้อง '+(k+1))).replace(/[<>&"]/g,'')}</option>`).join('');sel.value=S.cams[i].dev||'';if(sel.value!==(S.cams[i].dev||''))sel.value='';});}catch(e){}}
+async function startCam(i=0){if(!navigator.mediaDevices){toast('เบราว์เซอร์นี้ไม่รองรับกล้อง ใช้ Edge หรือ Chrome');return;}const C=CAMS[i],id=S.cams[i].dev;stopStream(C.stream);C.stream=null;
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{deviceId:id?{exact:id}:undefined,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false});C.stream=s;C.v.srcObject=s;await C.v.play().catch(()=>{});
+    s.getVideoTracks()[0].onended=()=>{C.stream=null;chips();};const used=s.getVideoTracks()[0].getSettings().deviceId;
+    if(used&&openCams().some(j=>j!==i&&CAMS[j].stream.getVideoTracks()[0].getSettings().deviceId===used))toast('กล้อง '+(i+1)+' ใช้อุปกรณ์เดียวกับกล้องอื่น ภาพจะซ้ำกัน: เลือกอุปกรณ์อื่นในรายการ');else toast('เปิดกล้อง '+(i+1)+' แล้ว');listCams();}
+  catch(e){toast('เปิดกล้อง '+(i+1)+' ไม่ได้: '+errMsg(e));}chips();}
+function stopCam(i){const C=CAMS[i];stopStream(C.stream);C.stream=null;C.v.srcObject=null;chips();}
+$('#camRows').addEventListener('click',e=>{const on=e.target.dataset.con,off=e.target.dataset.coff;if(on!=null)startCam(Number(on));if(off!=null)stopCam(Number(off));});
+$('#camRows').addEventListener('change',e=>{const i=e.target.dataset.cam;if(i==null)return;S.cams[i].dev=e.target.value;save();if(CAMS[i].stream)startCam(Number(i));});
 async function startScr(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('เบราว์เซอร์นี้ไม่รองรับการจับหน้าจอ');return;}
   try{const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30},width:{ideal:1920},height:{ideal:1080}},audio:false});stopStream(scrStream);scrStream=s;scrV.srcObject=s;await scrV.play().catch(()=>{});s.getVideoTracks()[0].onended=()=>{scrStream=null;chips();toast('หยุดจับหน้าจอแล้ว');};toast('เชื่อมสไลด์/หน้าจอแล้ว');}
   catch(e){if(e&&e.name!=='NotAllowedError')toast('เลือกหน้าจอไม่ได้: '+errMsg(e));}chips();}
-$('#btnCam').onclick=startCam;
-$('#btnCamOff').onclick=()=>{stopStream(camStream);camStream=null;camV.srcObject=null;chips();};
-$('#camSel').onchange=()=>{if(camStream)startCam();};
 $('#btnScr').onclick=startScr;
 $('#btnScrOff').onclick=()=>{stopStream(scrStream);scrStream=null;scrV.srcObject=null;chips();};
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listCams);
@@ -595,20 +612,20 @@ function iPill(c,text){if(!text)return null;return {h:76,draw:(c,top)=>{c.font=F
 function stack(c,rows){const it=rows.filter(r=>r[0]);let tot=0;it.forEach((r,k)=>{tot+=r[0].h+(k?r[1]:0);});let y=(H-12-tot)/2;it.forEach((r,k)=>{if(k)y+=r[1];r[0].draw(c,y);y+=r[0].h;});}
 function sStart(c,t){drawBg(c,t);
   stack(c,[[iLogo(),0],[iPill(c,S.text.start),72],[iText(c,88,700,S.text.title,'#fff',2),56],[iText(c,44,400,S.text.subtitle,'rgba(255,255,255,.82)',1),32],[iDigits(c,190,'#fff'),88]]);}
-function sCam(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(camOk()&&drawCover(c,camV,0,0,W,H,S.pip.mirror))){drawBg(c,t,true);placeholder(c,160,140,W-320,H-280,'ยังไม่ได้เปิดกล้อง (ไปที่แท็บ แหล่งภาพ)');}}
+function sCam(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(camOk(0)&&drawCover(c,camV,0,0,W,H,camMir(0)))){drawBg(c,t,true);placeholder(c,160,140,W-320,H-280,'ยังไม่ได้เปิดกล้อง (ไปที่แท็บ แหล่งภาพ)');}}
 function sScreen(c,t){c.fillStyle='#000';c.fillRect(0,0,W,H);if(!(scrOk()&&drawContain(c,scrV,0,0,W,H))){drawBg(c,t,true);placeholder(c,120,100,W-240,H-200,'ยังไม่ได้เลือกสไลด์/หน้าจอ (ไปที่แท็บ แหล่งภาพ)');}}
 function shapePath(c,x,y,w,h){if(S.pip.shape==='circle'){c.beginPath();c.arc(x+w/2,y+h/2,w/2,0,Math.PI*2);}else rr(c,x,y,w,h,26);}
 function drawPip(c){const P=S.pip;const w=W*P.size/100,h=P.shape==='circle'?w:w*9/16;const m=40,bOff=72*ease(A.ticker);
   const x=P.pos[1]==='r'?W-w-m:m,y=P.pos[0]==='b'?H-h-m-bOff:m;
   c.save();c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=36;c.fillStyle='#111';shapePath(c,x,y,w,h);c.fill();c.restore();
-  c.save();shapePath(c,x,y,w,h);c.clip();if(!(camOk()&&drawCover(c,camV,x,y,w,h,P.mirror))){c.fillStyle='#22282f';c.fillRect(x,y,w,h);c.fillStyle='#9aa5b1';c.font=F(600,Math.round(w/9));c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',x+w/2,y+h/2);}c.restore();
+  c.save();shapePath(c,x,y,w,h);c.clip();if(!(camOk(0)&&drawCover(c,camV,x,y,w,h,camMir(0)))){c.fillStyle='#22282f';c.fillRect(x,y,w,h);c.fillStyle='#9aa5b1';c.font=F(600,Math.round(w/9));c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',x+w/2,y+h/2);}c.restore();
   if(P.ring){c.save();c.lineWidth=8;c.strokeStyle=S.brand.accent;shapePath(c,x,y,w,h);c.stroke();c.restore();}}
 function sPip(c,t){sScreen(c,t);drawPip(c);}
 function sSbs(c,t){drawBg(c,t);const sw=1300,sh=sw*9/16,sx=60,sy=(H-sh)/2+20;
   c.fillStyle='rgba(0,0,0,.4)';rr(c,sx,sy,sw,sh,18);c.fill();
   c.save();rr(c,sx,sy,sw,sh,18);c.clip();if(!(scrOk()&&drawContain(c,scrV,sx,sy,sw,sh)))placeholder(c,sx+30,sy+30,sw-60,sh-60,'ยังไม่ได้เลือกสไลด์/หน้าจอ');c.restore();
   const cx=sx+sw+40,cw=W-cx-60,ch=sh;
-  c.save();rr(c,cx,sy,cw,ch,18);c.clip();if(!(camOk()&&drawCover(c,camV,cx,sy,cw,ch,S.pip.mirror))){c.fillStyle='#22282f';c.fillRect(cx,sy,cw,ch);c.fillStyle='#9aa5b1';c.font=F(600,40);c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',cx+cw/2,sy+ch/2);}
+  c.save();rr(c,cx,sy,cw,ch,18);c.clip();if(!(camOk(0)&&drawCover(c,camV,cx,sy,cw,ch,camMir(0)))){c.fillStyle='#22282f';c.fillRect(cx,sy,cw,ch);c.fillStyle='#9aa5b1';c.font=F(600,40);c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง',cx+cw/2,sy+ch/2);}
   const p=S.lower.people[S.lower.idx];if(p){const g=c.createLinearGradient(0,sy+ch-200,0,sy+ch);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(cx,sy+ch-200,cw,200);
     c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font=F(700,38);c.fillText(p.name,cx+28,sy+ch-(p.role?70:34),cw-56);if(p.role){c.fillStyle=S.brand.accent;c.font=F(500,26);c.fillText(p.role,cx+28,sy+ch-30,cw-56);}}
   c.restore();
@@ -617,7 +634,27 @@ function sBreak(c,t){drawBg(c,t);
   stack(c,[[iLogo(),0],[iText(c,110,700,S.text.breakH,'#fff',1),72],[iDigits(c,250,S.brand.accent),80],[iText(c,48,400,(S.text.breakN||'').replace('{time}',endClock()),'rgba(255,255,255,.88)',1),72]]);}
 function sEnd(c,t){drawBg(c,t);
   stack(c,[[iLogo(),0],[iText(c,100,700,S.text.endH,'#fff',2),72],[iText(c,48,500,S.text.endN,S.brand.accent,2),44],[iText(c,36,400,[S.text.title,S.text.subtitle].filter(Boolean).join('  |  '),'rgba(255,255,255,.7)',1),72]]);}
-const DRAW={start:sStart,cam:sCam,pip:sPip,sbs:sSbs,screen:sScreen,break:sBreak,end:sEnd};
+/* camera tile with optional name tag */
+function camTile(c,i,x,y,w,h,r){c.save();rr(c,x,y,w,h,r);c.clip();
+  if(!(camOk(i)&&drawCover(c,CAMS[i].v,x,y,w,h,camMir(i)))){c.fillStyle='#22282f';c.fillRect(x,y,w,h);c.fillStyle='#9aa5b1';c.font=F(600,Math.max(20,Math.round(h/8)));c.textAlign='center';c.textBaseline='middle';c.fillText('กล้อง '+(i+1),x+w/2,y+h/2);}
+  const nm=S.cams[i]&&S.cams[i].name;if(nm){const fs=Math.max(20,Math.min(34,Math.round(h/12))),lh=fs*1.7;c.font=F(600,fs);const tw=Math.min(w-28,c.measureText(nm).width+fs*1.2);
+    c.fillStyle='rgba(0,0,0,.65)';rr(c,x+14,y+h-lh-14,tw,lh,8);c.fill();c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(nm,x+14+fs*.6,y+h-14-lh/2+1,tw-fs*1.2);}
+  c.restore();}
+function tileShadow(c,x,y,w,h,r){c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=26;c.fillStyle='#111';rr(c,x,y,w,h,r);c.fill();c.restore();}
+/* open cameras in order; with none open, show placeholders */
+function camList(max,empty){const o=openCams();return (o.length?o:empty).slice(0,max);}
+function sMulti(c,t){drawBg(c,t,true);const ids=camList(4,[0,1]),n=ids.length,m=40,g=24,cols=n<=1?1:2,rows=Math.ceil(n/cols);
+  const tw=Math.min((W-2*m-(cols-1)*g)/cols,((H-2*m-(rows-1)*g)/rows)*16/9),th=tw*9/16,y0=(H-(rows*th+(rows-1)*g))/2;
+  ids.forEach((id,k)=>{const r=Math.floor(k/cols),inRow=Math.min(cols,n-r*cols),ci=k-r*cols,rowW=inRow*tw+(inRow-1)*g,x=(W-rowW)/2+ci*(tw+g),y=y0+r*(th+g);tileShadow(c,x,y,tw,th,16);camTile(c,id,x,y,tw,th,16);});}
+function sSlideCams(c,t){drawBg(c,t);const ids=camList(3,[0,1]),n=ids.length,m=60,g=24,gap=36;
+  const cw=n===1?640:n===2?600:500,ch=cw*9/16,colH=n*ch+(n-1)*g;
+  let SW=W-2*m-gap-cw,SH=SW*9/16;if(SH>H-220){SH=H-220;SW=SH*16/9;}
+  const x0=(W-(SW+gap+cw))/2,blockH=Math.max(SH,colH),y0=(H-blockH)/2+20,sx=x0,sy=y0+(blockH-SH)/2;
+  c.fillStyle='rgba(0,0,0,.4)';rr(c,sx,sy,SW,SH,18);c.fill();
+  c.save();rr(c,sx,sy,SW,SH,18);c.clip();if(!(scrOk()&&drawContain(c,scrV,sx,sy,SW,SH)))placeholder(c,sx+30,sy+30,SW-60,SH-60,'ยังไม่ได้เลือกสไลด์/หน้าจอ');c.restore();
+  const cx=x0+SW+gap,cy=y0+(blockH-colH)/2;ids.forEach((id,k)=>{const y=cy+k*(ch+g);tileShadow(c,cx,y,cw,ch,14);camTile(c,id,cx,y,cw,ch,14);});
+  c.fillStyle='#fff';c.textAlign='left';c.textBaseline='alphabetic';c.font=F(600,40);c.fillText(S.text.title,sx,sy-26,SW);}
+const DRAW={start:sStart,cam:sCam,pip:sPip,sbs:sSbs,screen:sScreen,break:sBreak,end:sEnd,multi:sMulti,slidecams:sSlideCams};
 function drawScene(id,c,t){c.save();c.globalAlpha=1;c.textAlign='left';c.textBaseline='alphabetic';(DRAW[id]||sStart)(c,t);c.restore();}
 
 function drawOverlays(c,t,dt){c.save();
@@ -721,13 +758,13 @@ $('#btnImp').onclick=()=>$('#impIn').click();
 $('#impIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);S=merge(clone(DEFAULT),d);fixLogos(d);if(Array.isArray(d._logos))SLOTS.forEach(i=>setImg('logo'+i,d._logos[i]||null,true));else if(d._logo!==undefined)setImg('logo0',d._logo,true);if(d._bg!==undefined)setImg('bg',d._bg,true);syncInputs();renderPeople();renderScenes();syncOv();save();toast('โหลดเทมเพลตแล้ว');}catch(err){toast('อ่านไฟล์ไม่ได้: '+err.message);}};r.readAsText(f);e.target.value='';};
 $('#btnReset').onclick=()=>{if(!confirm('คืนค่าเริ่มต้นทั้งหมด (ข้อความ สี โลโก้ รายชื่อ)?'))return;S=clone(DEFAULT);SLOTS.forEach(i=>setImg('logo'+i,null,true));setImg('bg',null,true);syncInputs();renderPeople();renderScenes();syncOv();save();};
 
-function chips(){$('#chCam').classList.toggle('ok',!!camStream);$('#chScr').classList.toggle('ok',!!scrStream);const o=!!(outWin&&!outWin.closed);$('#chOut').classList.toggle('ok',o);$('#stage').classList.toggle('out',o);$('#liveTag').textContent=o?'LIVE: กำลังส่งไปจอ Output':'PROGRAM';$('#chMus').classList.toggle('ok',!audio.paused&&!fadingOut);}
+function chips(){$('#chCam').classList.toggle('ok',anyCam());$('#chCam').textContent=openCams().length>1?'กล้อง ('+openCams().length+')':'กล้อง';$('#chScr').classList.toggle('ok',!!scrStream);const o=!!(outWin&&!outWin.closed);$('#chOut').classList.toggle('ok',o);$('#stage').classList.toggle('out',o);$('#liveTag').textContent=o?'LIVE: กำลังส่งไปจอ Output':'PROGRAM';$('#chMus').classList.toggle('ok',!audio.paused&&!fadingOut);}
 
 /* ---------- keyboard (uses physical keys, works with Thai layout) ---------- */
 const KEYMAP={KeyU:()=>subToggle(),KeyL:()=>toggleOv('lower'),KeyT:()=>toggleOv('ticker'),KeyG:()=>toggleOv('logo'),KeyK:()=>toggleOv('timer'),BracketLeft:()=>speaker(-1),BracketRight:()=>speaker(1),KeyS:tToggle,KeyR:tReset,KeyM:mToggle,KeyN:mNext,KeyB:chime,KeyC:()=>clean(),KeyO:openOutput,Escape:()=>clean(false)};
 function onKey(e){const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
-  const ls=/^(?:Digit|Numpad)([890])$/.exec(e.code);if(ls&&!e.shiftKey){setSrc({8:'th',9:'en',0:'vi'}[ls[1]]);e.preventDefault();return;}
-  const m=/^(?:Digit|Numpad)([1-7])$/.exec(e.code);if(m){const n=Number(m[1]);if(e.shiftKey){if(n<=4)toggleImg(n-1);}else setScene(SCENES[n-1].id);e.preventDefault();return;}
+  const ls=/^(?:Digit|Numpad)([890])$/.exec(e.code);if(ls&&e.shiftKey){setSrc({8:'th',9:'en',0:'vi'}[ls[1]]);e.preventDefault();return;}
+  const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(m){const n=Number(m[1]);if(e.shiftKey){if(n<=4)toggleImg(n-1);}else setScene(SCENES[n-1].id);e.preventDefault();return;}
   const f=KEYMAP[e.code];if(f){f();e.preventDefault();}}
 window.addEventListener('keydown',onKey);
 window.addEventListener('beforeunload',e=>{if(outWin&&!outWin.closed){e.preventDefault();e.returnValue='';}});
