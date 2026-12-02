@@ -59,6 +59,8 @@ h3:first-child{margin-top:2px}
 .ov b{display:block}
 .ov small{color:var(--mut)}
 .ov.on small{color:#a7f3d0}
+.langbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.langbar button{min-height:32px;padding:4px 12px}
 .imgbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ib{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left}
 .ib .th{width:40px;height:30px;flex:none;border-radius:4px;background:#0c0f12;display:grid;place-items:center;overflow:hidden}
@@ -102,7 +104,7 @@ h3:first-child{margin-top:2px}
 .warn{border:1px solid #6b5313;background:rgba(245,183,0,.08);border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222a33;border:1px solid var(--line);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;max-width:80vw}
 #toast.show{opacity:1}
-body.clean .top,body.clean .panel,body.clean .ovbar,body.clean .imgbar,body.clean .quick{display:none}
+body.clean .top,body.clean .panel,body.clean .ovbar,body.clean .langbar,body.clean .imgbar,body.clean .quick{display:none}
 body.clean .stage{position:fixed;inset:0;max-height:none;border:0;border-radius:0;z-index:50;aspect-ratio:auto}
 body.clean .tag{display:none}
 @media (max-width:1300px){.grid{grid-template-columns:200px minmax(0,1fr) 340px}.ovbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -144,6 +146,7 @@ body.clean .tag{display:none}
       <button class="ov" data-ov="timer"><b>เวลามุมจอ</b><small>Timer overlay (K)</small></button>
       <button class="ov" data-ov="sub"><b>ซับไตเติล 3 ภาษา</b><small>EN / TH / VI (U)</small></button>
     </div>
+    <div class="langbar" id="langBar"><span class="note">ภาษาที่ผู้พูดใช้ (ซับ):</span><button data-src="th">ไทย (8)</button><button data-src="en">English (9)</button><button data-src="vi">Tiếng Việt (0)</button></div>
     <div class="imgbar" id="imgBar"></div>
     <div class="quick">
       <div class="card">
@@ -286,7 +289,8 @@ body.clean .tag{display:none}
       <button id="subBtn" class="primary" style="width:100%">เริ่มซับไตเติล (U)</button>
       <div class="note" id="subStat" style="margin-top:6px"><span class="lv" id="subLv"></span>ยังไม่เริ่ม</div>
       <div class="subprev" id="subPrev"><div><b>EN</b><span data-sp="en"></span></div><div><b>TH</b><span data-sp="th"></span></div><div><b>VI</b><span data-sp="vi"></span></div></div>
-      <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนได้ระหว่างใช้งาน)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
+      <div class="note" id="pairStat" style="margin-bottom:8px"></div>
+      <div class="f"><label>ภาษาที่ผู้พูดใช้ (เปลี่ยนตอนผู้พูดเปลี่ยนภาษา: กด 8 ไทย, 9 English, 0 Tiếng Việt)</label><select data-k="sub.src"><option value="th">ไทย</option><option value="en">English</option><option value="vi">Tiếng Việt</option></select></div>
       <div class="f"><label>ภาษาที่แสดงบนจอ</label>
         <label class="chk"><input type="checkbox" data-k="sub.show.en">English</label>
         <label class="chk"><input type="checkbox" data-k="sub.show.th">ไทย</label>
@@ -322,6 +326,7 @@ body.clean .tag{display:none}
         <tr><td><span class="kbd">G</span></td><td>เปิด/ปิดรูปซ้อนทั้งหมด</td></tr>
         <tr><td><span class="kbd">K</span></td><td>เวลามุมจอ</td></tr>
         <tr><td><span class="kbd">U</span></td><td>เริ่ม/หยุดซับไตเติล 3 ภาษา</td></tr>
+        <tr><td><span class="kbd">8</span> <span class="kbd">9</span> <span class="kbd">0</span></td><td>ภาษาผู้พูด: ไทย / English / Tiếng Việt</td></tr>
         <tr><td><span class="kbd">S</span> / <span class="kbd">R</span></td><td>เริ่ม-หยุดเวลา / รีเซ็ต</td></tr>
         <tr><td><span class="kbd">M</span> / <span class="kbd">N</span></td><td>เล่น-หยุดเพลง / เพลงถัดไป</td></tr>
         <tr><td><span class="kbd">B</span></td><td>เสียงสัญญาณ</td></tr>
@@ -506,20 +511,22 @@ const SUB={running:false,rec:null,tr:{},text:{en:'',th:'',vi:''},seqL:{en:0,th:0
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function subStatus(m,live){const el=$('#subStat');el.innerHTML='';const d=document.createElement('span');d.className='lv'+(live?' on':'');el.appendChild(d);el.appendChild(document.createTextNode(m));}
 function subPrev(){$$('[data-sp]').forEach(e=>{e.textContent=SUB.text[e.dataset.sp]||'';});}
-async function mkTr(src,tgt){const k=src+'>'+tgt;if(SUB.tr[k])return SUB.tr[k];if(!('Translator' in self))return null;
-  try{const o={sourceLanguage:src,targetLanguage:tgt};const av=await Translator.availability(o);if(av==='unavailable')return null;
-    if(av!=='available')subStatus('กำลังดาวน์โหลดโมเดลแปล '+src.toUpperCase()+' > '+tgt.toUpperCase()+' (ครั้งแรกเท่านั้น)...');
-    const t=await Translator.create(Object.assign(o,{monitor(m){m.addEventListener('downloadprogress',e=>subStatus('ดาวน์โหลดโมเดลแปล '+src.toUpperCase()+' > '+tgt.toUpperCase()+' '+Math.round((e.loaded||0)*100)+'%'));}}));
-    SUB.tr[k]=t;return t;}catch(e){return null;}}
-async function prepTr(){const src=S.sub.src,miss=[];SUB.route={};
-  for(const l of SL){if(l===src)continue;let t=await mkTr(src,l);if(t){SUB.route[l]=[t];continue;}
-    if(src!=='en'&&l!=='en'){const a=await mkTr(src,'en'),b=await mkTr('en',l);if(a&&b){SUB.route[l]=[a,b];continue;}}miss.push(TAG[l]);}
-  return miss;}
-async function trTo(l,txt){const r=SUB.route&&SUB.route[l];if(!r)return null;let x=txt;for(const t of r)x=await t.translate(x);return x;}
+/* translators for all 6 language pairs are created at once, straight from the click (the browser needs a fresh click to download models) */
+const PAIRS=[];SL.forEach(a=>SL.forEach(b=>{if(a!==b)PAIRS.push([a,b]);}));SUB.pst={};
+function pairUI(){const el=$('#pairStat');if(!el)return;if(!('Translator' in self)){el.textContent='ตัวแปล: เบราว์เซอร์นี้ไม่มีตัวแปลในเครื่อง (ต้องใช้ Edge 148+ หรือ Chrome 138+)';return;}
+  el.textContent='ตัวแปล: '+PAIRS.map(([a,b])=>TAG[a]+'>'+TAG[b]+' '+(SUB.pst[a+'>'+b]||'-')).join('  ·  ');}
+function prepAll(){if(!('Translator' in self)){pairUI();return Promise.resolve();}
+  return Promise.all(PAIRS.map(([a,b])=>{const k=a+'>'+b;if(SUB.tr[k])return null;SUB.pst[k]='กำลังเตรียม';
+    let p;try{p=Translator.create({sourceLanguage:a,targetLanguage:b,monitor(m){m.addEventListener('downloadprogress',e=>{SUB.pst[k]='ดาวน์โหลด '+Math.round((e.loaded||0)*100)+'%';pairUI();});}});}catch(e){p=Promise.reject(e);}
+    return p.then(t=>{SUB.tr[k]=t;SUB.pst[k]='พร้อม';pairUI();},e=>{SUB.pst[k]=(e&&e.name==='NotSupportedError')?'ไม่รองรับ':'ไม่สำเร็จ';pairUI();});})).then(pairUI);}
+/* which language is this text really in? (the recogniser sometimes writes English words when someone switches language) */
+const VI_CH=/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+function detectLang(t){if(/[฀-๿]/.test(t))return 'th';if(VI_CH.test(t))return 'vi';if(/[A-Za-z]/.test(t))return S.sub.src==='vi'&&!/[A-Za-z]{2,}\s+[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(t)?'vi':'en';return S.sub.src;}
+async function trTo(from,to,txt){const d=SUB.tr[from+'>'+to];if(d)return d.translate(txt);const a=SUB.tr[from+'>en'],b=SUB.tr['en>'+to];if(from!=='en'&&to!=='en'&&a&&b)return b.translate(await a.translate(txt));return null;}
 function setText(l,t,seq){if(seq<SUB.seqL[l])return;SUB.seqL[l]=seq;SUB.text[l]=t;SUB.last=Date.now();subPrev();}
-async function doTr(txt){const my=++SUB.seq;const src=S.sub.src;setText(src,txt,my);
-  await Promise.all(SL.filter(l=>l!==src).map(async l=>{try{const o=await trTo(l,txt);if(o!=null)setText(l,o,my);}catch(e){}}));}
-function onSpeech(txt,final){const src=S.sub.src;SUB.text[src]=txt;SUB.last=Date.now();subPrev();clearTimeout(SUB.trT);if(final)doTr(txt);else SUB.trT=setTimeout(()=>doTr(txt),300);}
+async function doTr(txt){const my=++SUB.seq;const from=detectLang(txt);SUB.from=from;setText(from,txt,my);
+  await Promise.all(SL.filter(l=>l!==from).map(async l=>{try{const o=await trTo(from,l,txt);if(o!=null)setText(l,o,my);}catch(e){}}));}
+function onSpeech(txt,final){const from=detectLang(txt);SUB.from=from;SUB.text[from]=txt;SUB.last=Date.now();subPrev();clearTimeout(SUB.trT);if(final)doTr(txt);else SUB.trT=setTimeout(()=>doTr(txt),300);}
 function recStart(){if(!SUB.running)return;const r=new SR();SUB.rec=r;r.lang=RECL[S.sub.src];r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
   r.onstart=()=>{SUB.segStart=0;subStatus('กำลังฟัง ('+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[S.sub.src]+')',true);};
   r.onresult=e=>{SUB.retry=0;let txt='',fin=true;for(let i=SUB.segStart;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false;}txt=txt.trim();if(fin)SUB.segStart=e.results.length;if(txt)onSpeech(txt,fin);};
@@ -528,16 +535,18 @@ function recStart(){if(!SUB.running)return;const r=new SR();SUB.rec=r;r.lang=REC
   r.onend=()=>{if(SUB.running&&SUB.rec===r){SUB.retry++;setTimeout(()=>{if(SUB.running&&SUB.rec===r)recStart();},Math.min(3000,250*SUB.retry));}};
   try{r.start();}catch(e){}}
 async function subStart(){if(!SR){toast('เบราว์เซอร์นี้ไม่รองรับการถอดเสียง ใช้ Microsoft Edge หรือ Chrome');return;}
+  const prep=prepAll();
   SUB.running=true;S.show.sub=true;syncOv();subUI();subStatus('กำลังขอใช้ไมโครโฟน...');
   if(!SUB.mic){try{SUB.mic=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){subStop();subStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');toast('ใช้ไมโครโฟนไม่ได้: '+errMsg(e));return;}}
-  if(!SUB.running)return;subStatus('กำลังเตรียมตัวแปลภาษา...');
-  let miss=[];if(!('Translator' in self))miss=SL.filter(l=>l!==S.sub.src).map(l=>TAG[l]);else miss=await prepTr();
-  if(!SUB.running)return;
-  if(miss.length)toast(!('Translator' in self)?'เบราว์เซอร์นี้ยังแปลภาษาในเครื่องไม่ได้ (ต้องใช้ Edge 148+ หรือ Chrome 138+) จะแสดงเฉพาะภาษาที่พูด':'แปลเป็น '+miss.join(', ')+' ไม่ได้ในเครื่องนี้');
-  recStart();}
+  if(!SUB.running)return;recStart();
+  prep.then(()=>{if(!('Translator' in self))toast('เบราว์เซอร์นี้ยังแปลภาษาในเครื่องไม่ได้ (ต้องใช้ Edge 148+ หรือ Chrome 138+) จะแสดงเฉพาะภาษาที่พูด');
+    else{const bad=PAIRS.filter(([a,b])=>!SUB.tr[a+'>'+b]).map(([a,b])=>TAG[a]+'>'+TAG[b]);if(bad.length)toast('ตัวแปลบางคู่ยังไม่พร้อม: '+bad.join(', ')+' (ดูแท็บ ซับ)');}});}
 function subStop(){SUB.running=false;S.show.sub=false;if(SUB.mic){SUB.mic.getTracks().forEach(t=>t.stop());SUB.mic=null;}const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}clearTimeout(SUB.trT);syncOv();subUI();subStatus('หยุดแล้ว');}
 function subToggle(){if(SUB.running)subStop();else subStart();}
-async function subRestart(){if(!SUB.running)return;const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}SUB.text={en:'',th:'',vi:''};subPrev();subStatus('กำลังเปลี่ยนภาษา...');await prepTr();recStart();}
+function subRestart(){langBarUI();if(!SUB.running)return;const r=SUB.rec;SUB.rec=null;if(r){try{r.abort();}catch(e){}}subStatus('กำลังเปลี่ยนภาษา...');recStart();}
+function setSrc(l){if(S.sub.src===l)return;S.sub.src=l;syncInputs();save();subRestart();toast('ภาษาผู้พูด: '+({th:'ไทย',en:'English',vi:'Tiếng Việt'})[l]);}
+function langBarUI(){$$('[data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===S.sub.src));}
+$('#langBar').onclick=e=>{const b=e.target.closest('[data-src]');if(b)setSrc(b.dataset.src);};
 function subUI(){const b=$('#subBtn');b.textContent=SUB.running?'หยุดซับไตเติล (U)':'เริ่มซับไตเติล (U)';b.classList.toggle('danger',SUB.running);b.classList.toggle('primary',!SUB.running);}
 $('#subBtn').onclick=subToggle;
 /* reserved height above the ticker so the name strap never collides with subtitles */
@@ -551,10 +560,10 @@ function tailLines(c,text,maxW,n){const key=c.font+'|'+maxW+'|'+n+'|'+text;if(ta
 function drawSubs(c,tk){if(A.sub<=0||!SUB.last)return;const age=Date.now()-SUB.last,hold=Math.max(2,Number(S.sub.hold)||6)*1000;const vis=age<hold?1:Math.max(0,1-(age-hold)/700);const a=ease(A.sub)*vis;if(a<=0)return;
   const fs=Number(S.sub.size)||40,lh=Math.round(fs*1.45),n=Number(S.sub.lines)||1,ls=SL.filter(l=>S.sub.show[l]&&SUB.text[l]);if(!ls.length)return;
   const boxW=Math.min(1600,W-200),tagW=fs*1.9,textW=boxW-60-tagW-18;
-  const rows=ls.map(l=>{c.font=F(l===S.sub.src?600:500,fs);return {l,lines:tailLines(c,SUB.text[l],textW,n)};});
+  const rows=ls.map(l=>{c.font=F(l===(SUB.from||S.sub.src)?600:500,fs);return {l,lines:tailLines(c,SUB.text[l],textW,n)};});
   const nl=rows.reduce((s,r)=>s+r.lines.length,0),boxH=nl*lh+(rows.length-1)*6+36,x=(W-boxW)/2,y=H-72*tk-24-boxH;
   c.save();c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.74)';rr(c,x,y,boxW,boxH,18);c.fill();let yy=y+18;
-  rows.forEach(r=>{const isSrc=r.l===S.sub.src;c.fillStyle=isSrc?S.brand.accent:'rgba(255,255,255,.22)';rr(c,x+30,yy+(lh-fs*1.1)/2,tagW,fs*1.1,8);c.fill();
+  rows.forEach(r=>{const isSrc=r.l===(SUB.from||S.sub.src);c.fillStyle=isSrc?S.brand.accent:'rgba(255,255,255,.22)';rr(c,x+30,yy+(lh-fs*1.1)/2,tagW,fs*1.1,8);c.fill();
     c.fillStyle=isSrc?S.brand.dark:'#fff';c.font=F(700,Math.round(fs*.6));c.textAlign='center';c.textBaseline='middle';c.fillText(TAG[r.l],x+30+tagW/2,yy+lh/2+1);
     c.fillStyle='#fff';c.font=F(isSrc?600:500,fs);c.textAlign='left';r.lines.forEach(t=>{c.fillText(t,x+30+tagW+18,yy+lh/2+2);yy+=lh;});yy+=6;});
   c.restore();}
@@ -717,6 +726,7 @@ function chips(){$('#chCam').classList.toggle('ok',!!camStream);$('#chScr').clas
 /* ---------- keyboard (uses physical keys, works with Thai layout) ---------- */
 const KEYMAP={KeyU:()=>subToggle(),KeyL:()=>toggleOv('lower'),KeyT:()=>toggleOv('ticker'),KeyG:()=>toggleOv('logo'),KeyK:()=>toggleOv('timer'),BracketLeft:()=>speaker(-1),BracketRight:()=>speaker(1),KeyS:tToggle,KeyR:tReset,KeyM:mToggle,KeyN:mNext,KeyB:chime,KeyC:()=>clean(),KeyO:openOutput,Escape:()=>clean(false)};
 function onKey(e){const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const ls=/^(?:Digit|Numpad)([890])$/.exec(e.code);if(ls&&!e.shiftKey){setSrc({8:'th',9:'en',0:'vi'}[ls[1]]);e.preventDefault();return;}
   const m=/^(?:Digit|Numpad)([1-7])$/.exec(e.code);if(m){const n=Number(m[1]);if(e.shiftKey){if(n<=4)toggleImg(n-1);}else setScene(SCENES[n-1].id);e.preventDefault();return;}
   const f=KEYMAP[e.code];if(f){f();e.preventDefault();}}
 window.addEventListener('keydown',onKey);
@@ -729,7 +739,7 @@ const vuData=new Uint8Array(1024);
   let lv=0;if(anal&&!audio.paused){anal.getByteTimeDomainData(vuData);let sum=0;for(let i=0;i<vuData.length;i++){const v=(vuData[i]-128)/128;sum+=v*v;}lv=Math.min(1,Math.sqrt(sum/vuData.length)*3);}
   $('#vu').style.width=$('#vu2').style.width=(lv*100).toFixed(0)+'%';requestAnimationFrame(ui);})();
 
-syncInputs();renderScenes();renderPeople();renderTracks();syncOv();chips();
+syncInputs();renderScenes();renderPeople();renderTracks();syncOv();chips();langBarUI();pairUI();
 if(document.fonts&&document.fonts.load)['Prompt','Kanit','Sarabun','Noto Sans Thai'].forEach(f=>{document.fonts.load(`700 40px "${f}"`);document.fonts.load(`400 40px "${f}"`);});
 window.__tw={setScene,toggleOv,showPerson,S,tStart};
 }
